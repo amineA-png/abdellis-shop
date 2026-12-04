@@ -878,3 +878,10 @@ textarea.field { resize: vertical; font-family: var(--font); }
 .nf .cta { justify-content: center; }
 .bar .logo img.lg { height: 48px; }
 @media (max-width: 560px) { .bar .logo img.lg { height: 36px; } }
+
+/* Stock: sold-out sizes and colours */
+.chip.sq.so, .chip.sq.so:hover { opacity: .45; cursor: not-allowed; text-decoration: line-through; background: transparent; }
+.sw.so { opacity: .5; position: relative; overflow: hidden; }
+.sw.so::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--fg) calc(50% - 1.5px), var(--fg) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
+.so-note { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13px; color: var(--mut); }
+.qty button:disabled { opacity: .35; cursor: not-allowed; }

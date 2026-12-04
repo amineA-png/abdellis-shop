@@ -2,9 +2,15 @@
 (function () {
   "use strict";
   var D = window.ABDELLIS, C = D.config, LS = "abdellis-lang";
+  // Published products that have no variants yet (no colours) are not shown anywhere.
+  D.products = D.products.filter(function (p) { return p.colors && p.colors.length; });
   var CCP_ON = !!(C.payments && C.payments.ccp && C.payments.ccp.enabled), CARD_ON = !!(C.payments && C.payments.card && C.payments.card.enabled);
   var HAS_STORES = D.stores.length > 0;
   function realVal(v) { return !!v && v.charAt(0) !== "["; }
+  var BRAND = {
+    id: "mamlakat-asaka", name: { ar: "مملكة أساكا", fr: "Mamlakat Asaka", en: "Mamlakat Asaka" },
+    instagram: "https://www.instagram.com/mamelakate_asaka_16/", phones: ["0772 99 75 27", "0559 86 07 05"], lat: 36.66955, lng: 3.09508
+  };
   var LANGS = ["ar", "fr", "en"];
   var lang = "ar";
   try { var saved = localStorage.getItem(LS); if (LANGS.indexOf(saved) > -1) lang = saved; } catch (e) {}
@@ -33,8 +39,8 @@
       wa_general: "Hello Abdellis! I have a question.",
       wa_wholesale: "Hello Abdellis! I'm interested in wholesale. Could you share your price list and minimum order?",
       wa_order: "Hello Abdellis! I'd like to order: {name} ({price}). Colour: {color}. Size: {size}\nWilaya: \nDelivery (home / desk): ",
-      type_clog: "Clogs", qv_note: "Cash on delivery · 58 wilayas · Free size exchange within {days} days",
-      d_t1: "Cash on delivery", d_p1: "Pay when your shoes arrive, in all 58 wilayas.",
+      type_clog: "Clogs", qv_note: "Cash on delivery · 69 wilayas · Free size exchange within {days} days",
+      d_t1: "Cash on delivery", d_p1: "Pay when your shoes arrive, in all 69 wilayas.",
       d_t2: "Delivery", d_p2: "Home {home} · Desk {desk} · Free from {free}.",
       d_t3: "Easy exchange", d_p3: "Wrong size? Free exchange within {days} days.",
       d_t4: "Try in store", d_p4: "Visit one of our stores and leave with your pair.",
@@ -93,8 +99,8 @@
       wa_general: "السلام عليكم عبدليس للأحذية، لدي سؤال.",
       wa_wholesale: "السلام عليكم عبدليس للأحذية، أنا مهتم بالشراء بالجملة. هل يمكنكم إرسال قائمة الأسعار وأدنى كمية للطلب؟",
       wa_order: "السلام عليكم عبدليس للأحذية، أريد طلب: {name} ({price}). اللون: {color}. المقاس: {size}\nالولاية: \nالتوصيل (للمنزل / للمكتب): ",
-      type_clog: "سابو", qv_note: "الدفع عند الاستلام · 58 ولاية · تبديل المقاس مجانا خلال {days} أيام",
-      d_t1: "الدفع عند الاستلام", d_p1: "ادفع عند وصول حذائك، في كل الولايات الـ58.",
+      type_clog: "سابو", qv_note: "الدفع عند الاستلام · 69 ولاية · تبديل المقاس مجانا خلال {days} أيام",
+      d_t1: "الدفع عند الاستلام", d_p1: "ادفع عند وصول حذائك، في كل الولايات الـ69.",
       d_t2: "التوصيل", d_p2: "للمنزل {home} · للمكتب {desk} · مجاني ابتداء من {free}.",
       d_t3: "تبديل سهل", d_p3: "المقاس غير مناسب؟ تبديل مجاني خلال {days} أيام.",
       d_t4: "جرّب في المحل", d_p4: "زر أحد محلاتنا وخذ حذاءك معك.",
@@ -193,8 +199,8 @@
       ps_all: "Toutes les villes", ps_open: "Ouvrir dans Google Maps", ps_dir: "Itinéraire", ps_msg: "Écrire à ce magasin", ps_none: "Les adresses de nos magasins arrivent bientôt. Écrivez-nous sur WhatsApp et nous vous indiquerons le plus proche.", ps_ask: "Demander sur WhatsApp",
       ps_addr: "Adresse", ps_hours: "Horaires", ps_phone: "Téléphone", ps_sample: "Exemple", ps_hours_val: "Sam – Jeu · 09h00 – 20h00",
       ps_map: "Carte de {store}",
-      qv_note: "Paiement à la livraison · 58 wilayas · Échange de pointure gratuit sous {days} jours",
-      d_t1: "Paiement à la livraison", d_p1: "Payez à la réception, dans les 58 wilayas.",
+      qv_note: "Paiement à la livraison · 69 wilayas · Échange de pointure gratuit sous {days} jours",
+      d_t1: "Paiement à la livraison", d_p1: "Payez à la réception, dans les 69 wilayas.",
       d_t2: "Livraison", d_p2: "Domicile {home} · Bureau {desk} · Offerte dès {free}.",
       d_t3: "Échange facile", d_p3: "Mauvaise pointure ? Échange gratuit sous {days} jours.",
       d_t4: "Essayez en magasin", d_p4: "Passez dans l'un de nos magasins et repartez avec votre paire.",
@@ -210,14 +216,14 @@
   /* ---------- Text: shop (menu, bag, checkout) ---------- */
   var I2 = {
     en: {
-      ann1: "Free delivery from {free} · All 58 wilayas", ann2: "Pay cash on delivery or by CCP / BaridiMob transfer", ann2o: "Pay cash on delivery, no card needed", ann2c: "Pay cash on delivery, by CCP / BaridiMob, or by card", ann3: "Free size exchange within {days} days",
+      ann1: "Free delivery from {free} · All 69 wilayas", ann2: "Pay cash on delivery or by CCP / BaridiMob transfer", ann2o: "Pay cash on delivery, no card needed", ann2c: "Pay cash on delivery, by CCP / BaridiMob, or by card", ann3: "Free size exchange within {days} days",
       nav_new: "New arrivals", nav_women: "Women", nav_men: "Men", nav_kids: "Kids", nav_sale: "Sale",
       mm_types: "Shop by type", mm_more: "Highlights", mm_all: "Shop all {cat}", mm_new: "New arrivals", mm_best: "Best sellers", mm_sale: "On sale", mm_local: "Made locally", mm_size: "Size guide", mm_promo: "New season",
       search: "Search", search_ph: "Search shoes, e.g. clogs, boots…", search_go: "Search",
       bag: "Bag", bag_title: "Your bag", bag_empty: "Your bag is empty.", bag_empty_cta: "Start shopping", bag_sub: "Subtotal",
       bag_ship_note: "Delivery fee is calculated at checkout.", bag_free_left: "You're {amt} away from free delivery", bag_free_ok: "You've unlocked free delivery!",
       bag_checkout: "Checkout", bag_continue: "Continue shopping", bag_remove: "Remove", bag_minus: "Decrease quantity", bag_plus: "Increase quantity", bag_added: "Added to your bag",
-      add: "Add to bag", choose: "Choose size", need_size: "Please choose a size first.", qv_ship: "Delivery in 24–72 h to all 58 wilayas", qv_pay: "Cash on delivery · CCP / BaridiMob transfer", qv_payo: "Pay cash on delivery", qv_payc: "Cash on delivery · CCP / BaridiMob · Card", qv_or: "or",
+      add: "Add to bag", choose: "Choose size", need_size: "Please choose a size first.", qv_ship: "Delivery in 24–72 h to all 69 wilayas", qv_pay: "Cash on delivery · CCP / BaridiMob transfer", qv_payo: "Pay cash on delivery", qv_payc: "Cash on delivery · CCP / BaridiMob · Card", qv_or: "or",
       tag_sale: "Sale", f_offers: "Offers", f_sale: "On sale", f_new: "New arrivals", crumb_home: "Home", c_size: "Size", c_color: "Colour",
       co_title: "Checkout", co_contact: "Your details", co_name: "Full name", co_phone: "Phone number", co_phone_hint: "05, 06 or 07 followed by 8 digits",
       co_ship: "Delivery", co_wilaya: "Wilaya", co_wilaya_ph: "Choose your wilaya", co_commune: "Commune", co_addr: "Address", co_addr_ph: "Street, building, landmark",
@@ -232,20 +238,22 @@
       ok_holder: "Account holder", ok_acc: "CCP account", ok_key: "Key", ok_rip: "RIP (BaridiMob)", ok_cod: "You'll pay {total} in cash when your order arrives.", ok_back: "Back to the shop", ok_fill: "to be completed", ok_msg: "See the order message (copy it if WhatsApp doesn't open)",
       m_hello: "Hello Abdellis! New order {id}", m_items: "Items", m_pay: "Payment", m_del: "Delivery method",
       soon: "Coming soon", soon_p: "This model is in preparation. Ask us on WhatsApp and we'll tell you as soon as it's in stock.", notify: "Tell me when it's available",
+      so: "Sold out", so_note: "Crossed-out sizes are sold out", so_p: "This model is out of stock for now. Ask us on WhatsApp and we'll tell you when it's back.", ask: "Order on WhatsApp to ask", wa_ask: "Hello Abdellis! Is {name} available? When will it be back in stock?", max_stock: "Only {n} in stock for this size.",
+      br_see: "See all Abdellis shoes", br_by: "A brand of Abdellis", br_call: "Call {n}", br_ig: "Instagram", br_map: "Google Maps", br_wa: "WhatsApp", br_sub: "Shoes from our Bazar Boukhari shop in Algiers.", br_addr: "Bazar Boukhari, Algiers", br_empty: "New models are coming soon.",
       wa_notify: "Hello Abdellis! I'm interested in {name}. Please tell me when it's available.",
       co_terms: 'I accept the <a href="legal.html#cgv" target="_blank" rel="noopener">terms of sale</a> and the <a href="legal.html#livraison" target="_blank" rel="noopener">delivery and returns policy</a>.',
       ft_legal: "Legal notice", ft_cgv: "Terms of sale", ft_ship: "Delivery & returns", ft_privacy: "Privacy", ft_info: "Information", ft_reg: "RC {rc} · NIF {nif}",
       lg_title: "Legal information", m_site: "Website", nf_title: "This page took another path", nf_p: "The page you are looking for doesn't exist or has moved.", nf_home: "Back to home"
     },
     ar: {
-      ann1: "توصيل مجاني ابتداء من {free} · كل الولايات الـ58", ann2: "الدفع عند الاستلام أو عبر تحويل CCP / بريدي موب", ann2o: "الدفع نقدا عند الاستلام", ann2c: "الدفع عند الاستلام، أو عبر CCP / بريدي موب، أو بالبطاقة", ann3: "تبديل المقاس مجانا خلال {days} أيام",
+      ann1: "توصيل مجاني ابتداء من {free} · كل الولايات الـ69", ann2: "الدفع عند الاستلام أو عبر تحويل CCP / بريدي موب", ann2o: "الدفع نقدا عند الاستلام", ann2c: "الدفع عند الاستلام، أو عبر CCP / بريدي موب، أو بالبطاقة", ann3: "تبديل المقاس مجانا خلال {days} أيام",
       nav_new: "وصل حديثا", nav_women: "نساء", nav_men: "رجال", nav_kids: "أطفال", nav_sale: "تخفيضات",
       mm_types: "تسوق حسب النوع", mm_more: "مختارات", mm_all: "كل أحذية {cat}", mm_new: "وصل حديثا", mm_best: "الأكثر مبيعا", mm_sale: "تخفيضات", mm_local: "صناعة محلية", mm_size: "دليل المقاسات", mm_promo: "موسم جديد",
       search: "بحث", search_ph: "ابحث عن حذاء، مثلا: سابو، أحذية عالية…", search_go: "بحث",
       bag: "السلة", bag_title: "سلتك", bag_empty: "سلتك فارغة.", bag_empty_cta: "ابدأ التسوق", bag_sub: "المجموع الفرعي",
       bag_ship_note: "يُحسب سعر التوصيل عند إتمام الطلب.", bag_free_left: "بقي {amt} للحصول على توصيل مجاني", bag_free_ok: "مبروك! التوصيل مجاني.",
       bag_checkout: "إتمام الطلب", bag_continue: "مواصلة التسوق", bag_remove: "حذف", bag_minus: "إنقاص الكمية", bag_plus: "زيادة الكمية", bag_added: "تمت الإضافة إلى السلة",
-      add: "أضف إلى السلة", choose: "اختر المقاس", need_size: "يرجى اختيار المقاس أولا.", qv_ship: "توصيل خلال 24–72 ساعة إلى كل الولايات الـ58", qv_pay: "الدفع عند الاستلام · تحويل CCP / بريدي موب", qv_payo: "الدفع نقدا عند الاستلام", qv_payc: "الدفع عند الاستلام · CCP / بريدي موب · بطاقة", qv_or: "أو",
+      add: "أضف إلى السلة", choose: "اختر المقاس", need_size: "يرجى اختيار المقاس أولا.", qv_ship: "توصيل خلال 24–72 ساعة إلى كل الولايات الـ69", qv_pay: "الدفع عند الاستلام · تحويل CCP / بريدي موب", qv_payo: "الدفع نقدا عند الاستلام", qv_payc: "الدفع عند الاستلام · CCP / بريدي موب · بطاقة", qv_or: "أو",
       tag_sale: "تخفيض", f_offers: "العروض", f_sale: "تخفيضات", f_new: "وصل حديثا", crumb_home: "الرئيسية", c_size: "المقاس", c_color: "اللون",
       co_title: "إتمام الطلب", co_contact: "معلوماتك", co_name: "الاسم الكامل", co_phone: "رقم الهاتف", co_phone_hint: "05 أو 06 أو 07 متبوعا بـ8 أرقام",
       co_ship: "التوصيل", co_wilaya: "الولاية", co_wilaya_ph: "اختر ولايتك", co_commune: "البلدية", co_addr: "العنوان", co_addr_ph: "الشارع، العمارة، معلم قريب",
@@ -260,20 +268,22 @@
       ok_holder: "صاحب الحساب", ok_acc: "حساب CCP", ok_key: "المفتاح", ok_rip: "RIP (بريدي موب)", ok_cod: "ستدفع {total} نقدا عند وصول طلبك.", ok_back: "العودة إلى المتجر", ok_fill: "يُستكمل لاحقا", ok_msg: "عرض نص الطلب (انسخه إذا لم يفتح واتساب)",
       m_hello: "السلام عليكم عبدليس للأحذية، طلب جديد {id}", m_items: "المنتجات", m_pay: "طريقة الدفع", m_del: "طريقة التوصيل",
       soon: "قريبا", soon_p: "هذا الموديل قيد التحضير. راسلنا عبر واتساب وسنخبرك فور توفره.", notify: "أخبروني عند توفره",
+      so: "نفدت", so_note: "المقاسات المشطوبة نفدت", so_p: "هذا الموديل غير متوفر حاليا. راسلنا عبر واتساب وسنخبرك عند توفره.", ask: "اطلب عبر واتساب للاستفسار", wa_ask: "السلام عليكم عبدليس للأحذية، هل {name} متوفر؟ ومتى سيتوفر من جديد؟", max_stock: "المتوفر {n} فقط من هذا المقاس.",
+      br_see: "شاهد كل أحذية عبدليس", br_by: "علامة من عبدليس", br_call: "اتصل {n}", br_ig: "إنستغرام", br_map: "خرائط جوجل", br_wa: "واتساب", br_sub: "أحذية من محلنا في بازار بوخاري بالجزائر العاصمة.", br_addr: "بازار بوخاري، الجزائر", br_empty: "موديلات جديدة قريبا.",
       wa_notify: "السلام عليكم عبدليس للأحذية، أنا مهتم بـ {name}. أرجو إخباري عند توفره.",
       co_terms: 'أوافق على <a href="legal.html#cgv" target="_blank" rel="noopener">شروط البيع</a> و<a href="legal.html#livraison" target="_blank" rel="noopener">سياسة التوصيل والإرجاع</a>.',
       ft_legal: "البيانات القانونية", ft_cgv: "شروط البيع", ft_ship: "التوصيل والإرجاع", ft_privacy: "الخصوصية", ft_info: "معلومات", ft_reg: "س.ت {rc} · ر.ج {nif}",
       lg_title: "معلومات قانونية", m_site: "الموقع", nf_title: "هذه الصفحة سلكت طريقا آخر", nf_p: "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.", nf_home: "العودة إلى الرئيسية"
     },
     fr: {
-      ann1: "Livraison offerte dès {free} · 58 wilayas", ann2: "Paiement à la livraison ou par virement CCP / BaridiMob", ann2o: "Paiement en espèces à la livraison", ann2c: "Paiement à la livraison, par CCP / BaridiMob ou par carte", ann3: "Échange de pointure gratuit sous {days} jours",
+      ann1: "Livraison offerte dès {free} · 69 wilayas", ann2: "Paiement à la livraison ou par virement CCP / BaridiMob", ann2o: "Paiement en espèces à la livraison", ann2c: "Paiement à la livraison, par CCP / BaridiMob ou par carte", ann3: "Échange de pointure gratuit sous {days} jours",
       nav_new: "Nouveautés", nav_women: "Femme", nav_men: "Homme", nav_kids: "Enfant", nav_sale: "Promos",
       mm_types: "Par type", mm_more: "À la une", mm_all: "Tout voir · {cat}", mm_new: "Nouveautés", mm_best: "Meilleures ventes", mm_sale: "En promo", mm_local: "Fabrication locale", mm_size: "Guide des pointures", mm_promo: "Nouvelle saison",
       search: "Recherche", search_ph: "Rechercher : sabots, bottes…", search_go: "Rechercher",
       bag: "Panier", bag_title: "Votre panier", bag_empty: "Votre panier est vide.", bag_empty_cta: "Commencer mes achats", bag_sub: "Sous-total",
       bag_ship_note: "Les frais de livraison sont calculés à la commande.", bag_free_left: "Plus que {amt} pour la livraison offerte", bag_free_ok: "Livraison offerte débloquée !",
       bag_checkout: "Commander", bag_continue: "Continuer mes achats", bag_remove: "Retirer", bag_minus: "Diminuer la quantité", bag_plus: "Augmenter la quantité", bag_added: "Ajouté au panier",
-      add: "Ajouter au panier", choose: "Choisir la pointure", need_size: "Choisissez d'abord une pointure.", qv_ship: "Livraison en 24–72 h dans les 58 wilayas", qv_pay: "À la livraison · Virement CCP / BaridiMob", qv_payo: "Paiement à la livraison", qv_payc: "À la livraison · CCP / BaridiMob · Carte", qv_or: "ou",
+      add: "Ajouter au panier", choose: "Choisir la pointure", need_size: "Choisissez d'abord une pointure.", qv_ship: "Livraison en 24–72 h dans les 69 wilayas", qv_pay: "À la livraison · Virement CCP / BaridiMob", qv_payo: "Paiement à la livraison", qv_payc: "À la livraison · CCP / BaridiMob · Carte", qv_or: "ou",
       tag_sale: "Promo", f_offers: "Offres", f_sale: "En promo", f_new: "Nouveautés", crumb_home: "Accueil", c_size: "Pointure", c_color: "Couleur",
       co_title: "Commande", co_contact: "Vos coordonnées", co_name: "Nom complet", co_phone: "Téléphone", co_phone_hint: "05, 06 ou 07 suivi de 8 chiffres",
       co_ship: "Livraison", co_wilaya: "Wilaya", co_wilaya_ph: "Choisissez votre wilaya", co_commune: "Commune", co_addr: "Adresse", co_addr_ph: "Rue, bâtiment, point de repère",
@@ -288,6 +298,8 @@
       ok_holder: "Titulaire", ok_acc: "Compte CCP", ok_key: "Clé", ok_rip: "RIP (BaridiMob)", ok_cod: "Vous paierez {total} en espèces à la livraison.", ok_back: "Retour à la boutique", ok_fill: "à compléter", ok_msg: "Voir le message de commande (copiez-le si WhatsApp ne s'ouvre pas)",
       m_hello: "Bonjour Abdellis ! Nouvelle commande {id}", m_items: "Articles", m_pay: "Paiement", m_del: "Mode de livraison",
       soon: "Bientôt disponible", soon_p: "Ce modèle est en préparation. Écrivez-nous sur WhatsApp, nous vous prévenons dès son arrivée.", notify: "Me prévenir",
+      so: "Épuisé", so_note: "Les pointures barrées sont épuisées", so_p: "Ce modèle est épuisé pour le moment. Écrivez-nous sur WhatsApp, nous vous prévenons dès son retour.", ask: "Demander sur WhatsApp", wa_ask: "Bonjour Abdellis ! Le modèle {name} est-il disponible ? Quand sera-t-il de nouveau en stock ?", max_stock: "Seulement {n} en stock dans cette pointure.",
+      br_see: "Voir toutes les chaussures Abdellis", br_by: "Une marque Abdellis", br_call: "Appeler {n}", br_ig: "Instagram", br_map: "Google Maps", br_wa: "WhatsApp", br_sub: "Chaussures de notre boutique du Bazar Boukhari, à Alger.", br_addr: "Bazar Boukhari, Alger", br_empty: "De nouveaux modèles arrivent bientôt.",
       wa_notify: "Bonjour Abdellis ! Le modèle {name} m'intéresse. Pouvez-vous me prévenir quand il sera disponible ?",
       co_terms: 'J\'accepte les <a href="legal.html#cgv" target="_blank" rel="noopener">conditions générales de vente</a> et la <a href="legal.html#livraison" target="_blank" rel="noopener">politique de livraison et de retour</a>.',
       ft_legal: "Mentions légales", ft_cgv: "Conditions de vente", ft_ship: "Livraison & retours", ft_privacy: "Confidentialité", ft_info: "Informations", ft_reg: "RC {rc} · NIF {nif}",
@@ -513,7 +525,7 @@
     $$("[data-i]").forEach(function (e) { e.innerHTML = t(e.getAttribute("data-i")); });
     $$("[data-ph]").forEach(function (e) { e.setAttribute("placeholder", t(e.getAttribute("data-ph"))); });
     $$("[data-wa]").forEach(function (e) { e.setAttribute("href", wa(t(e.getAttribute("data-wa")))); });
-    var title = { home: "Abdellis", collection: lang === "ar" ? "المجموعة · عبدليس" : "Collection · Abdellis", stores: lang === "ar" ? "المحلات · عبدليس" : "Stores · Abdellis", checkout: t("co_title") + " · Abdellis", legal: t("lg_title") + " · Abdellis", notfound: "404 · Abdellis" };
+    var title = { home: "Abdellis", collection: lang === "ar" ? "المجموعة · عبدليس" : "Collection · Abdellis", stores: lang === "ar" ? "المحلات · عبدليس" : "Stores · Abdellis", brand: L(BRAND.name) + " · Abdellis", checkout: t("co_title") + " · Abdellis", legal: t("lg_title") + " · Abdellis", notfound: "404 · Abdellis" };
     document.title = title[$("#page").getAttribute("data-page")] || "Abdellis";
   }
 
@@ -553,17 +565,23 @@
   function card(p, i, size) {
     var dots = p.colors.map(function (k) { return '<i class="dot" style="background:' + COL[k] + '" title="' + t("c_" + k) + '"></i>'; }).join("");
     var buy = canBuy(p);
-    var badge = !buy ? '<span class="badge soon">' + t("soon") + "</span>" : p.was ? '<span class="badge sale">-' + off(p) + "%</span>" : p.tag ? '<span class="badge ' + p.tag + '">' + t("tag_" + p.tag) + "</span>" : "";
+    var out = buy && !inStock(p);
+    var badge = !buy ? '<span class="badge soon">' + t("soon") + "</span>" : out ? '<span class="badge soon">' + t("so") + "</span>" : p.was ? '<span class="badge sale">-' + off(p) + "%</span>" : p.tag ? '<span class="badge ' + p.tag + '">' + t("tag_" + p.tag) + "</span>" : "";
     return '<article class="card pop" style="--i:' + i + ";--tint:" + COL[p.colors[0]] + '">' +
       '<button type="button" class="art" data-view="' + p.id + '" aria-label="' + t("v_view") + ": " + esc(L(p.name)) + '"><span class="blob"></span>' + badge + pic(p) + '<span class="hint" aria-hidden="true">+</span></button>' +
       '<div class="cbody"><p class="kicker">' + t("cat_" + p.cat) + " · " + t(p.origin === "local" ? "o_local" : "o_import") + '</p><h3>' + esc(L(p.name)) + '</h3><p class="meta">' + t("type_" + p.type) + "</p>" +
       '<div class="dots">' + dots + "</div>" +
-      '<div class="prow">' + (buy ? priceHtml(p) : '<span class="price soon">' + t("soon") + "</span>") + '<span class="sizes">' + p.size[0] + "–" + p.size[1] + "</span></div>" +
-      (buy ? '<button type="button" class="btn btn-dark btn-block" data-view="' + p.id + '">' + ICON.bag + t("add") + "</button>" :
+      '<div class="prow">' + (buy && !out ? priceHtml(p) : '<span class="price soon">' + t(out ? "so" : "soon") + "</span>") + '<span class="sizes">' + p.size[0] + "–" + p.size[1] + "</span></div>" +
+      (buy && !out ? '<button type="button" class="btn btn-dark btn-block" data-view="' + p.id + '">' + ICON.bag + t("add") + "</button>" :
         '<button type="button" class="btn btn-ghost btn-block" data-view="' + p.id + '">' + t("v_view") + "</button>") + "</div></article>";
   }
   /* Only photographed (real) stock can be ordered unless samplesOrderable is switched on */
   function canBuy(p) { return !p.sample || C.samplesOrderable === true; }
+  /* Stock per colour and size (online stores only). A product without a stock map is unlimited (old static data). */
+  function stockQty(p, c, s) { if (!p.stock) return 99; var m = p.stock[c]; return m && m[s] > 0 ? m[s] : 0; }
+  function colorQty(p, c) { var n = 0, m = p.stock && p.stock[c]; if (!p.stock) return 99; if (m) for (var k in m) n += m[k] > 0 ? m[k] : 0; return n; }
+  function inStock(p) { return p.colors.some(function (c) { return colorQty(p, c) > 0; }); }
+  function bagCap(p, c, s) { return Math.min(9, stockQty(p, c, s)); }
   function hasSale(cat) { return D.products.some(function (p) { return p.was && canBuy(p) && (!cat || p.cat === cat); }); }
   function off(p) { return Math.round((1 - p.price / p.was) * 100); }
   function priceHtml(p, big) {
@@ -589,7 +607,7 @@
     lastList = feat;
     $("#featured").innerHTML = feat.map(function (p, i) { return card(p, i); }).join("");
     $$("[data-count-src]").forEach(function (e) {
-      var s = e.getAttribute("data-count-src"), n = s === "stores" ? D.stores.length : s === "items" ? 58 : 3;
+      var s = e.getAttribute("data-count-src"), n = s === "stores" ? D.stores.length : s === "items" ? 69 : 3;
       e.setAttribute("data-count", n); e.textContent = n;
     });
     $("#cityList").textContent = D.stores.map(function (s) { return L(s.city); }).join(" · ");
@@ -777,6 +795,28 @@
     }).join("");
   }
 
+  /* ---------- Sub-brand page: Mamlakat Asaka (/mamlakat-asaka) ---------- */
+  function brandPage() {
+    var b = BRAND, st = null;
+    D.stores.forEach(function (x) { if (x.id === b.id) st = x; });
+    var phones = (st && st.phones && st.phones.length ? st.phones : b.phones);
+    var map = "https://www.google.com/maps/search/?api=1&query=" + b.lat + "," + b.lng;
+    var list = D.products.filter(function (p) { return p.brand === b.id; });
+    lastList = list;
+    var calls = phones.map(function (ph) {
+      return '<a class="btn btn-ghost" dir="ltr" href="tel:' + esc(ph.replace(/\s/g, "")) + '">' + t("br_call", { n: esc(ph) }) + "</a>";
+    }).join("");
+    $("#page").innerHTML =
+      '<div class="wrap pagehead"><span class="eyebrow">' + t("br_by") + "</span><h1>" + esc(L(b.name)) + '</h1><p class="lead">' + t("br_sub") + "</p>" +
+      '<p class="meta">' + t("br_addr") + "</p>" +
+      '<div class="sbtns" id="brandBtns" style="margin-top:20px"><a class="btn btn-wa" href="https://wa.me/' + esc(C.whatsapp) + '" target="_blank" rel="noopener">' + ICON.wa + t("br_wa") + "</a>" + calls +
+      '<a class="btn btn-ghost" href="' + esc(b.instagram) + '" target="_blank" rel="noopener">' + t("br_ig") + "</a>" +
+      '<a class="btn btn-red" href="' + map + '" target="_blank" rel="noopener">' + ICON.pin + t("br_map") + "</a></div></div>" +
+      '<div class="wrap" style="padding-bottom:64px"><div class="grid" id="grid">' +
+      (list.length ? list.map(function (p, i) { return card(p, i); }).join("") : '<div class="empty" style="grid-column:1/-1"><p>' + t("br_empty") + "</p></div>") + "</div>" +
+      '<p style="margin-top:32px"><a class="btn btn-dark" href="collection.html#all">' + t("br_see") + ' <span class="arr" aria-hidden="true">→</span></a></p></div>';
+  }
+
   /* ---------- Shoe viewer: pick a shoe, flip through, choose colour and size ---------- */
   var V = null;
   function qvEl() { return document.getElementById("qv"); }
@@ -813,7 +853,19 @@
       if (e.key === "ArrowLeft") qvGo(rtl ? 1 : -1);
     });
   }
-  function qvMain(p) { return V.color && p.colors.indexOf(V.color) > -1 ? V.color : p.colors[0]; }
+  function qvMain(p) {
+    if (V.color && p.colors.indexOf(V.color) > -1) return V.color;
+    for (var i = 0; i < p.colors.length; i++) if (colorQty(p, p.colors[i]) > 0) return p.colors[i];
+    return p.colors[0];
+  }
+  function qvSizesHtml(p, main) {
+    var h = "", gone = false;
+    for (var s = p.size[0]; s <= p.size[1]; s++) {
+      if (stockQty(p, main, s) > 0) h += '<button type="button" class="chip sq" data-qv="size" data-v="' + s + '" aria-pressed="' + (V.size === s) + '">' + s + "</button>";
+      else { gone = true; h += '<button type="button" class="chip sq so" data-qv="size" data-v="' + s + '" disabled aria-pressed="false" aria-label="' + s + " - " + t("so") + '" title="' + t("so") + '"><s>' + s + "</s></button>"; }
+    }
+    return h + (gone ? '<p class="so-note">' + t("so_note") + "</p>" : "");
+  }
   function qvAccent(p, main) { return p.colors.filter(function (c) { return c !== main; })[0] || "white"; }
   function qvOpen(id) {
     var i = -1; lastList.forEach(function (p, k) { if (p.id === id) i = k; });
@@ -844,6 +896,8 @@
     st.querySelector(".qv-disc").style.background = COL[main];
     $$("[data-qv=color]", qvEl()).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === main ? "true" : "false"); });
     $("#qvCol", qvEl()).textContent = t("c_" + main);
+    if (V.size && stockQty(p, main, V.size) < 1) V.size = 0;
+    var sg = $("#qvSizes", qvEl()); if (sg) sg.innerHTML = qvSizesHtml(p, main);
     qvSync();
   }
   function qvAdd() {
@@ -853,14 +907,17 @@
       var g = $("#qvSizes", qvEl()); g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake");
       return;
     }
-    bagAdd(p.id, qvMain(p), V.size);
+    if (!bagAdd(p.id, qvMain(p), V.size)) {
+      $("#qvErr", qvEl()).textContent = t("max_stock", { n: stockQty(p, qvMain(p), V.size) });
+      return;
+    }
     qvClose();
     bagOpen(true, true);
   }
   function qvSize(s) {
     var e = $("#qvErr", qvEl()); if (e) e.textContent = "";
     V.size = V.size === s ? 0 : s;
-    $$("[data-qv=size]", qvEl()).forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-v") === V.size ? "true" : "false"); });
+    $$("[data-qv=size]", qvEl()).forEach(function (b) { if (!b.disabled) b.setAttribute("aria-pressed", +b.getAttribute("data-v") === V.size ? "true" : "false"); });
     qvSync();
   }
   function qvSync() {
@@ -874,9 +931,10 @@
       return '<button type="button" data-qv="pick" data-i="' + k + '" aria-label="' + esc(L(q.name)) + '"' + (k === V.i ? ' aria-current="true"' : "") + ">" + pic(q) + "</button>";
     }).join("");
     var cols = p.colors.map(function (k) {
-      return '<button type="button" class="sw" data-qv="color" data-v="' + k + '" style="background:' + COL[k] + '" aria-label="' + t("c_" + k) + '" aria-pressed="' + (k === main) + '"></button>';
+      var gone = colorQty(p, k) < 1;
+      return '<button type="button" class="sw' + (gone ? " so" : "") + '" data-qv="color" data-v="' + k + '" style="background:' + COL[k] + '" aria-label="' + t("c_" + k) + (gone ? " - " + t("so") : "") + '" title="' + (gone ? t("so") : t("c_" + k)) + '" aria-pressed="' + (k === main) + '"></button>';
     }).join("");
-    var sizes = ""; for (var s = p.size[0]; s <= p.size[1]; s++) sizes += '<button type="button" class="chip sq" data-qv="size" data-v="' + s + '" aria-pressed="false">' + s + "</button>";
+    var sizes = qvSizesHtml(p, main), live = canBuy(p) && inStock(p);
     qvEl().innerHTML =
       '<div class="qv-card"><button type="button" class="qv-x" data-qv="close" aria-label="' + t("v_close") + '">×</button>' +
       '<div class="qv-stage"><span class="qv-disc" style="background:' + COL[main] + '"></span>' + (p.img ? pic(p, anim) : shoe(p.type, main, acc, anim)) +
@@ -886,15 +944,16 @@
       '<div class="qv-thumbs">' + thumbs + "</div></div>" +
       '<div class="qv-info"><span class="eyebrow">' + t("cat_" + p.cat) + " · " + t("type_" + p.type) + "</span>" +
       "<h2>" + esc(L(p.name)) + '</h2><p class="meta">' + t(p.origin === "local" ? "o_local" : "o_import") + "</p>" +
-      (canBuy(p) ?
+      (live ?
         "<div>" + priceHtml(p, true) + (p.was ? ' <span class="badge sale inline">-' + off(p) + "%</span>" : "") + "</div>" +
         '<div><span class="lab">' + t("f_color") + ': <b id="qvCol">' + t("c_" + main) + '</b></span><div class="swatches">' + cols + "</div></div>" +
         '<div><span class="lab lab-row"><span>' + t("f_size") + '</span><a href="collection.html#sizes">' + t("mm_size") + '</a></span><div class="sizegrid" id="qvSizes">' + sizes + '</div><p class="qv-err" id="qvErr" role="alert"></p></div>' +
         '<button type="button" class="btn btn-dark btn-block btn-lg" data-qv="add">' + ICON.bag + t("add") + "</button>" +
         '<a class="btn btn-ghost btn-block" id="qvWa" href="#" target="_blank" rel="noopener">' + ICON.wa + t("order") + "</a>" :
-        '<div><span class="badge soon inline">' + t("soon") + '</span></div><p class="meta">' + t("soon_p") + "</p>" +
+        (canBuy(p) ? "<div>" + priceHtml(p, true) + ' <span class="badge soon inline">' + t("so") + '</span></div><p class="meta">' + t("so_p") + "</p>" :
+          '<div><span class="badge soon inline">' + t("soon") + '</span></div><p class="meta">' + t("soon_p") + "</p>") +
         '<div><span class="lab">' + t("f_color") + ': <b id="qvCol">' + t("c_" + main) + '</b></span><div class="swatches">' + cols + "</div></div>" +
-        '<a class="btn btn-wa btn-block btn-lg" href="' + wa(t("wa_notify", { name: L(p.name) })) + '" target="_blank" rel="noopener">' + ICON.wa + t("notify") + "</a>") +
+        '<a class="btn btn-wa btn-block btn-lg" href="' + wa(t(canBuy(p) ? "wa_ask" : "wa_notify", { name: L(p.name) })) + '" target="_blank" rel="noopener">' + ICON.wa + t(canBuy(p) ? "ask" : "notify") + "</a>") +
       '<ul class="qv-perks"><li>' + ICON.truck + t("qv_ship") + "</li><li>" + ICON.lock + t(CARD_ON ? "qv_payc" : CCP_ON ? "qv_pay" : "qv_payo") + "</li><li>" + ICON.box + t("d_p3") + "</li></ul></div></div>";
     qvSync();
     var cur = qvEl().querySelector('.qv-thumbs [aria-current="true"]');
@@ -956,13 +1015,20 @@
     var b = [];
     try { b = JSON.parse(localStorage.getItem(BK) || "[]"); } catch (e) { b = []; }
     if (!Array.isArray(b)) b = [];
-    return b.filter(function (x) { return x && byId(x.id) && canBuy(byId(x.id)) && x.q > 0; });
+    b = b.filter(function (x) { return x && byId(x.id) && canBuy(byId(x.id)) && x.q > 0; });
+    b.forEach(function (x) { x.q = Math.min(x.q, bagCap(byId(x.id), x.c, x.s)); }); // never more than is in stock
+    return b.filter(function (x) { return x.q > 0; });
   }
   var BAG = bagLoad();
   function bagSave() { try { localStorage.setItem(BK, JSON.stringify(BAG)); } catch (e) {} bagCount(); }
   function bagAdd(id, c, s) {
-    for (var i = 0; i < BAG.length; i++) if (BAG[i].id === id && BAG[i].c === c && BAG[i].s === s) { BAG[i].q = Math.min(9, BAG[i].q + 1); bagSave(); return; }
-    BAG.push({ id: id, c: c, s: s, q: 1 }); bagSave();
+    var cap = bagCap(byId(id), c, s);
+    for (var i = 0; i < BAG.length; i++) if (BAG[i].id === id && BAG[i].c === c && BAG[i].s === s) {
+      if (BAG[i].q >= cap) return false;
+      BAG[i].q += 1; bagSave(); return true;
+    }
+    if (cap < 1) return false;
+    BAG.push({ id: id, c: c, s: s, q: 1 }); bagSave(); return true;
   }
   function bagQty() { return BAG.reduce(function (n, x) { return n + x.q; }, 0); }
   function bagSub() { return BAG.reduce(function (n, x) { return n + byId(x.id).price * x.q; }, 0); }
@@ -982,7 +1048,7 @@
       var n = e.target.closest("[data-bag]"); if (!n) return;
       var a = n.getAttribute("data-bag"), k = +n.getAttribute("data-k");
       if (a === "close") return bagOpen(false);
-      if (a === "plus") BAG[k].q = Math.min(9, BAG[k].q + 1);
+      if (a === "plus") BAG[k].q = Math.min(bagCap(byId(BAG[k].id), BAG[k].c, BAG[k].s), BAG[k].q + 1);
       if (a === "minus") BAG[k].q = BAG[k].q - 1;
       if (a === "rm") BAG[k].q = 0;
       BAG = BAG.filter(function (x) { return x.q > 0; });
@@ -999,7 +1065,7 @@
     var p = byId(x.id);
     return '<li class="line"><span class="l-art">' + pic(p) + '</span><div class="l-info"><b>' + esc(L(p.name)) + "</b>" +
       '<span class="l-meta">' + t("c_" + x.c) + " · " + t("c_size") + " " + x.s + "</span>" +
-      (editable ? '<div class="l-row"><div class="qty"><button type="button" data-bag="minus" data-k="' + k + '" aria-label="' + t("bag_minus") + '">−</button><span>' + x.q + '</span><button type="button" data-bag="plus" data-k="' + k + '" aria-label="' + t("bag_plus") + '">+</button></div>' +
+      (editable ? '<div class="l-row"><div class="qty"><button type="button" data-bag="minus" data-k="' + k + '" aria-label="' + t("bag_minus") + '">−</button><span>' + x.q + '</span><button type="button" data-bag="plus" data-k="' + k + '" aria-label="' + t("bag_plus") + '"' + (x.q >= bagCap(p, x.c, x.s) ? " disabled" : "") + '>+</button></div>' +
         '<button type="button" class="l-rm" data-bag="rm" data-k="' + k + '">' + t("bag_remove") + "</button></div>" : '<span class="l-meta">× ' + x.q + "</span>") +
       '</div><span class="l-price">' + money(p.price * x.q) + "</span></li>";
   }
@@ -1261,6 +1327,7 @@
     if (page === "home") home();
     if (page === "collection") { if (!booted) presetFromHash(); collection(); }
     if (page === "stores") stores();
+    if (page === "brand") brandPage();
     if (page === "checkout") checkout();
     if (page === "legal") legalPage();
     bagEnsure();
