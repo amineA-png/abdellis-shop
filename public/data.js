@@ -6,11 +6,11 @@
 window.ABDELLIS = (function () {
   var config = {
     // International format, digits only, no + sign. Example: 213551234567
-    whatsapp: "213560462615",
+    whatsapp: "213772997527",
     // Abdellis Facebook page
     facebook: "https://www.facebook.com/profile.php?id=100064311240304",
     // Phone numbers shown in the footer and on store cards
-    phones: ["+213 560 46 26 15"],
+    phones: ["0772 99 75 27", "0559 86 07 05"],
     // Set true once the site is hosted on your own domain to show live Google Maps windows.
     // Inside the Claude preview, map frames are blocked, so a map preview card is shown instead.
     embedMaps: true,
