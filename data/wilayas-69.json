@@ -1,0 +1,438 @@
+[
+ {
+  "code": 1,
+  "fr": "Adrar",
+  "ar": "أدرار",
+  "courier_code": 1
+ },
+ {
+  "code": 2,
+  "fr": "Chlef",
+  "ar": "الشلف",
+  "courier_code": 2
+ },
+ {
+  "code": 3,
+  "fr": "Laghouat",
+  "ar": "الأغواط",
+  "courier_code": 3
+ },
+ {
+  "code": 4,
+  "fr": "Oum El Bouaghi",
+  "ar": "أم البواقي",
+  "courier_code": 4
+ },
+ {
+  "code": 5,
+  "fr": "Batna",
+  "ar": "باتنة",
+  "courier_code": 5
+ },
+ {
+  "code": 6,
+  "fr": "Béjaïa",
+  "ar": "بجاية",
+  "courier_code": 6
+ },
+ {
+  "code": 7,
+  "fr": "Biskra",
+  "ar": "بسكرة",
+  "courier_code": 7
+ },
+ {
+  "code": 8,
+  "fr": "Béchar",
+  "ar": "بشار",
+  "courier_code": 8
+ },
+ {
+  "code": 9,
+  "fr": "Blida",
+  "ar": "البليدة",
+  "courier_code": 9
+ },
+ {
+  "code": 10,
+  "fr": "Bouira",
+  "ar": "البويرة",
+  "courier_code": 10
+ },
+ {
+  "code": 11,
+  "fr": "Tamanrasset",
+  "ar": "تمنراست",
+  "courier_code": 11
+ },
+ {
+  "code": 12,
+  "fr": "Tébessa",
+  "ar": "تبسة",
+  "courier_code": 12
+ },
+ {
+  "code": 13,
+  "fr": "Tlemcen",
+  "ar": "تلمسان",
+  "courier_code": 13
+ },
+ {
+  "code": 14,
+  "fr": "Tiaret",
+  "ar": "تيارت",
+  "courier_code": 14
+ },
+ {
+  "code": 15,
+  "fr": "Tizi Ouzou",
+  "ar": "تيزي وزو",
+  "courier_code": 15
+ },
+ {
+  "code": 16,
+  "fr": "Alger",
+  "ar": "الجزائر",
+  "courier_code": 16
+ },
+ {
+  "code": 17,
+  "fr": "Djelfa",
+  "ar": "الجلفة",
+  "courier_code": 17
+ },
+ {
+  "code": 18,
+  "fr": "Jijel",
+  "ar": "جيجل",
+  "courier_code": 18
+ },
+ {
+  "code": 19,
+  "fr": "Sétif",
+  "ar": "سطيف",
+  "courier_code": 19
+ },
+ {
+  "code": 20,
+  "fr": "Saïda",
+  "ar": "سعيدة",
+  "courier_code": 20
+ },
+ {
+  "code": 21,
+  "fr": "Skikda",
+  "ar": "سكيكدة",
+  "courier_code": 21
+ },
+ {
+  "code": 22,
+  "fr": "Sidi Bel Abbès",
+  "ar": "سيدي بلعباس",
+  "courier_code": 22
+ },
+ {
+  "code": 23,
+  "fr": "Annaba",
+  "ar": "عنابة",
+  "courier_code": 23
+ },
+ {
+  "code": 24,
+  "fr": "Guelma",
+  "ar": "قالمة",
+  "courier_code": 24
+ },
+ {
+  "code": 25,
+  "fr": "Constantine",
+  "ar": "قسنطينة",
+  "courier_code": 25
+ },
+ {
+  "code": 26,
+  "fr": "Médéa",
+  "ar": "المدية",
+  "courier_code": 26
+ },
+ {
+  "code": 27,
+  "fr": "Mostaganem",
+  "ar": "مستغانم",
+  "courier_code": 27
+ },
+ {
+  "code": 28,
+  "fr": "M'Sila",
+  "ar": "المسيلة",
+  "courier_code": 28
+ },
+ {
+  "code": 29,
+  "fr": "Mascara",
+  "ar": "معسكر",
+  "courier_code": 29
+ },
+ {
+  "code": 30,
+  "fr": "Ouargla",
+  "ar": "ورقلة",
+  "courier_code": 30
+ },
+ {
+  "code": 31,
+  "fr": "Oran",
+  "ar": "وهران",
+  "courier_code": 31
+ },
+ {
+  "code": 32,
+  "fr": "El Bayadh",
+  "ar": "البيض",
+  "courier_code": 32
+ },
+ {
+  "code": 33,
+  "fr": "Illizi",
+  "ar": "إليزي",
+  "courier_code": 33
+ },
+ {
+  "code": 34,
+  "fr": "Bordj Bou Arréridj",
+  "ar": "برج بوعريريج",
+  "courier_code": 34
+ },
+ {
+  "code": 35,
+  "fr": "Boumerdès",
+  "ar": "بومرداس",
+  "courier_code": 35
+ },
+ {
+  "code": 36,
+  "fr": "El Tarf",
+  "ar": "الطارف",
+  "courier_code": 36
+ },
+ {
+  "code": 37,
+  "fr": "Tindouf",
+  "ar": "تندوف",
+  "courier_code": 37
+ },
+ {
+  "code": 38,
+  "fr": "Tissemsilt",
+  "ar": "تيسمسيلت",
+  "courier_code": 38
+ },
+ {
+  "code": 39,
+  "fr": "El Oued",
+  "ar": "الوادي",
+  "courier_code": 39
+ },
+ {
+  "code": 40,
+  "fr": "Khenchela",
+  "ar": "خنشلة",
+  "courier_code": 40
+ },
+ {
+  "code": 41,
+  "fr": "Souk Ahras",
+  "ar": "سوق أهراس",
+  "courier_code": 41
+ },
+ {
+  "code": 42,
+  "fr": "Tipaza",
+  "ar": "تيبازة",
+  "courier_code": 42
+ },
+ {
+  "code": 43,
+  "fr": "Mila",
+  "ar": "ميلة",
+  "courier_code": 43
+ },
+ {
+  "code": 44,
+  "fr": "Aïn Defla",
+  "ar": "عين الدفلى",
+  "courier_code": 44
+ },
+ {
+  "code": 45,
+  "fr": "Naâma",
+  "ar": "النعامة",
+  "courier_code": 45
+ },
+ {
+  "code": 46,
+  "fr": "Aïn Témouchent",
+  "ar": "عين تموشنت",
+  "courier_code": 46
+ },
+ {
+  "code": 47,
+  "fr": "Ghardaïa",
+  "ar": "غرداية",
+  "courier_code": 47
+ },
+ {
+  "code": 48,
+  "fr": "Relizane",
+  "ar": "غليزان",
+  "courier_code": 48
+ },
+ {
+  "code": 49,
+  "fr": "Timimoun",
+  "ar": "تيميمون",
+  "courier_code": 49
+ },
+ {
+  "code": 50,
+  "fr": "Bordj Badji Mokhtar",
+  "ar": "برج باجي مختار",
+  "courier_code": 50
+ },
+ {
+  "code": 51,
+  "fr": "Ouled Djellal",
+  "ar": "أولاد جلال",
+  "courier_code": 51
+ },
+ {
+  "code": 52,
+  "fr": "Béni Abbès",
+  "ar": "بني عباس",
+  "courier_code": 52
+ },
+ {
+  "code": 53,
+  "fr": "In Salah",
+  "ar": "عين صالح",
+  "courier_code": 53
+ },
+ {
+  "code": 54,
+  "fr": "In Guezzam",
+  "ar": "عين قزام",
+  "courier_code": 54
+ },
+ {
+  "code": 55,
+  "fr": "Touggourt",
+  "ar": "تقرت",
+  "courier_code": 55
+ },
+ {
+  "code": 56,
+  "fr": "Djanet",
+  "ar": "جانت",
+  "courier_code": 56
+ },
+ {
+  "code": 57,
+  "fr": "El M'Ghair",
+  "ar": "المغير",
+  "courier_code": 57
+ },
+ {
+  "code": 58,
+  "fr": "El Meniaa",
+  "ar": "المنيعة",
+  "courier_code": 58
+ },
+ {
+  "code": 59,
+  "fr": "Aflou",
+  "ar": "أفلو",
+  "courier_code": 3,
+  "parent": 3,
+  "verified": false
+ },
+ {
+  "code": 60,
+  "fr": "Barika",
+  "ar": "بريكة",
+  "courier_code": 5,
+  "parent": 5,
+  "verified": false
+ },
+ {
+  "code": 61,
+  "fr": "El Kantara",
+  "ar": "القنطرة",
+  "courier_code": 7,
+  "parent": 7,
+  "verified": false
+ },
+ {
+  "code": 62,
+  "fr": "Bir El Ater",
+  "ar": "بئر العاتر",
+  "courier_code": 12,
+  "parent": 12,
+  "verified": false
+ },
+ {
+  "code": 63,
+  "fr": "El Aricha",
+  "ar": "العريشة",
+  "courier_code": 13,
+  "parent": 13,
+  "verified": false
+ },
+ {
+  "code": 64,
+  "fr": "Ksar Chellala",
+  "ar": "قصر الشلالة",
+  "courier_code": 14,
+  "parent": 14,
+  "verified": false
+ },
+ {
+  "code": 65,
+  "fr": "Ain Oussara",
+  "ar": "عين وسارة",
+  "courier_code": 17,
+  "parent": 17,
+  "verified": false
+ },
+ {
+  "code": 66,
+  "fr": "Messaad",
+  "ar": "مسعد",
+  "courier_code": 17,
+  "parent": 17,
+  "verified": false
+ },
+ {
+  "code": 67,
+  "fr": "Ksar El Boukhari",
+  "ar": "قصر البخاري",
+  "courier_code": 26,
+  "parent": 26,
+  "verified": false
+ },
+ {
+  "code": 68,
+  "fr": "Bou Saada",
+  "ar": "بوسعادة",
+  "courier_code": 28,
+  "parent": 28,
+  "verified": false
+ },
+ {
+  "code": 69,
+  "fr": "El Abiodh Sidi Cheikh",
+  "ar": "الأبيض سيدي الشيخ",
+  "courier_code": 32,
+  "parent": 32,
+  "verified": false
+ }
+]
