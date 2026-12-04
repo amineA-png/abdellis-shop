@@ -11,8 +11,9 @@ Ce guide est pour le propriétaire. Les commandes techniques (partie 2) sont lan
 ### 1. Ce que vous faites (une seule fois)
 
 1. Créez un compte gratuit sur <https://dash.cloudflare.com/sign-up> (e-mail + mot de passe, confirmez l'e-mail). Activez la double authentification.
-2. Créez un jeton d'API : *Mon profil → Jetons d'API → Créer un jeton → modèle « Edit Cloudflare Workers »*. Ajoutez ensuite deux autorisations de compte : **D1 : Modifier** et **Workers R2 Storage : Modifier**. Gardez « Toutes les zones » et votre compte.
-3. Donnez le jeton à Claude uniquement par le **formulaire sécurisé** que Claude affiche. Ne l'envoyez jamais dans le chat, par e-mail ou par WhatsApp. Après la mise en ligne, vous pouvez supprimer le jeton depuis le même écran.
+2. Activez R2 (le stockage des photos) : *Tableau de bord Cloudflare → Stockage et bases de données → R2 → Vue d'ensemble*, puis terminez le parcours d'abonnement (« checkout ») pour ajouter un abonnement R2. Cloudflare peut demander un moyen de paiement. R2 est gratuit pour démarrer : au moment de la rédaction, 10 Go-mois de stockage, 1 million d'opérations de classe A et 10 millions de classe B par mois sont inclus, et les photos d'une boutique pilote restent largement dans ces limites. Sans cette étape, la création du bucket (partie 2, étape 3) échoue. Documentation : <https://developers.cloudflare.com/r2/get-started/>
+3. Créez un jeton d'API : *Mon profil → Jetons d'API → Créer un jeton → modèle « Edit Cloudflare Workers »*. Ajoutez ensuite deux autorisations de compte : **D1 : Modifier** et **Workers R2 Storage : Modifier**. Gardez « Toutes les zones » et votre compte.
+4. Donnez le jeton à Claude uniquement par le **formulaire sécurisé** que Claude affiche. Ne l'envoyez jamais dans le chat, par e-mail ou par WhatsApp. Après la mise en ligne, vous pouvez supprimer le jeton depuis le même écran.
 
 ### 2. Ce que Claude (ou un développeur) lance
 
@@ -23,30 +24,30 @@ Depuis le dossier du projet, avec le jeton dans la variable `CLOUDFLARE_API_TOKE
 3. `npx wrangler r2 bucket create abdellis-photos`
 4. `npx wrangler d1 migrations apply abdellis --remote`
 5. `node scripts/upload-seed-photos.mjs --remote` (envoie les photos de départ).
-6. Secret de session : `openssl rand -base64 32`, puis `npx wrangler secret put SESSION_SECRET` et coller la valeur.
-7. Compte propriétaire (mot de passe de 10 caractères minimum) :
+6. Compte propriétaire (mot de passe de 10 caractères minimum) :
    ```
    node scripts/create-owner.mjs --email VOTRE_EMAIL --name "Votre nom" --password "MOT_DE_PASSE" > owner.sql
    npx wrangler d1 execute abdellis --remote --file owner.sql
    rm owner.sql
    ```
-   Toujours avec `--file`, jamais `--command` : l'empreinte du mot de passe contient des `$` que le terminal déformerait.
+   Toujours avec `--file`, jamais `--command` : l'empreinte du mot de passe contient des `$` que le terminal déformerait. Relancer ces trois commandes avec le même e-mail remet ce compte en propriétaire actif avec le nouveau mot de passe (utile pour l'erreur 1102 ci-dessous).
+7. **SheetJS** (import Excel de l'admin) : remplacer `public/admin/vendor/xlsx.mjs` par `package/xlsx.mjs` du fichier officiel <https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz>, après comparaison des octets (voir `public/admin/vendor/xlsx.PROVENANCE.md`).
 8. `npx wrangler deploy` : affiche l'adresse `https://abdellis-shop.<compte>.workers.dev`.
 9. Tests de fumée sur cette adresse (Playwright doit être installé) :
    - `node scripts/check-storefront.mjs https://abdellis-shop.<compte>.workers.dev`
-   - `node scripts/check-admin.mjs <url> <email-proprio> <mot-de-passe> <email-photographe> <mot-de-passe>` (crée un compte photographe de test)
+   - `node scripts/check-admin.mjs <url> <email-proprio> <mot-de-passe> <email-photographe> <mot-de-passe>` : crée (ou réactive) un compte photographe de test et le **désactive à la fin**. Vérifiez ensuite dans *admin → Équipe* qu'il est bien inactif (si le script s'est arrêté avant la fin, désactivez-le à la main).
    - `node scripts/check-checkout.mjs <url>` : attention, ce script prépare et remet à zéro le stock du produit 26 avec des commandes `wrangler d1 execute ... --local` ; il est conçu pour le serveur local. En production, faites plutôt une commande test à la main (paiement à la livraison), puis annulez-la dans l'admin : le stock revient.
    - À la main : ouvrir `/`, `/collection.html`, `/mamlakat-asaka`, `/api/health`, puis se connecter sur `/admin/`.
-   - **Si la connexion échoue avec l'erreur Cloudflare 1102 (limite de CPU dépassée)** : le calcul du mot de passe (PBKDF2, `ITERATIONS` dans `src/lib/auth.ts`, actuellement 100 000) est trop lourd pour le plan gratuit. Il faut baisser ce nombre, recréer le compte propriétaire, redéployer.
+   - **Si la connexion échoue avec l'erreur Cloudflare 1102 (limite de CPU dépassée)** : le calcul du mot de passe (PBKDF2, 100 000 itérations) est trop lourd pour le plan gratuit. Baissez **les deux** valeurs à 50 000 : `ITERATIONS` dans `src/lib/auth.ts` et `PBKDF2_ITERATIONS` dans `scripts/password-hash.mjs`. Redéployez (`npx wrangler deploy`), puis recréez le compte propriétaire (étape 6, même e-mail : le mot de passe est réenregistré avec le nombre réduit) ; faites de même pour chaque membre du personnel (*admin → Équipe*, nouveau mot de passe). Les empreintes existantes continuent de fonctionner : la vérification accepte toute empreinte de 1 à 100 000 itérations.
 
-### 3. Alertes Telegram (nouvelles commandes)
+### 3. Alertes Telegram (nouvelles commandes, reçus de paiement)
 
 1. Dans Telegram, parlez à **@BotFather** : `/newbot`, choisissez un nom et un identifiant, copiez le **jeton**.
 2. Créez un groupe pour l'équipe et ajoutez-y le bot (et le personnel).
 3. Envoyez un message dans le groupe, puis ouvrez `https://api.telegram.org/bot<JETON>/getUpdates` : repérez `message.chat.id` (nombre négatif, ex. `-100123…`).
 4. `npx wrangler secret put TELEGRAM_TOKEN` et collez le jeton (jamais dans le chat).
 5. Dans l'admin : *Réglages → Telegram → Identifiant du chat Telegram*, collez le nombre, enregistrez.
-6. Passez une commande test : le message doit arriver dans le groupe. Sans jeton ou sans identifiant, rien n'est envoyé (aucune erreur côté client).
+6. Passez une commande test : le message doit arriver dans le groupe. Un deuxième message arrive quand un client envoie un reçu CCP / BaridiMob. Sans jeton ou sans identifiant, rien n'est envoyé (aucune erreur côté client).
 
 ### 4. Brancher abdellis.com sur la boutique
 
@@ -66,14 +67,13 @@ Depuis le dossier du projet, avec le jeton dans la variable `CLOUDFLARE_API_TOKE
 - [ ] **Comptes CCP / BaridiMob** : admin → Réglages (titulaire, numéro de compte, clé, RIP). Activer seulement quand tout est rempli.
 - [ ] **Frais de livraison par wilaya** : admin → Réglages → « Frais de livraison par wilaya » (domicile / bureau), plus livraison gratuite à partir de X DA et jours d'échange.
 - [ ] **Les 11 nouvelles wilayas** (`data/wilayas-69.json`, marquées `"verified": false`) : confirmer noms et codes : 59 Aflou, 60 Barika, 61 El Kantara, 62 Bir El Ater, 63 El Aricha, 64 Ksar Chellala, 65 Ain Oussara, 66 Messaad, 67 Ksar El Boukhari, 68 Bou Saada, 69 El Abiodh Sidi Cheikh.
-- [ ] **SheetJS** : remplacer `public/admin/vendor/xlsx.mjs` par le fichier officiel (voir `public/admin/vendor/xlsx.PROVENANCE.md`).
 - [ ] **Marque Mamlakat Asaka** : rattacher les produits concernés à cette marque (fiche produit → Marque).
 - [ ] **Stock réel** : saisir le stock de chaque magasin (écran Stock ou import Excel).
 - [ ] Créer les comptes du personnel (admin → Équipe) et leur remettre le [guide du personnel](STAFF-GUIDE.md).
 
 ### 7. Coûts
 
-Au moment de la rédaction, le plan gratuit de Cloudflare suffit pour un démarrage : Workers 100 000 requêtes par jour ; D1 5 Go de stockage, 5 millions de lectures par jour, 100 000 écritures par jour ; R2 10 Go de stockage. Vérifiez les limites actuelles sur la page de tarifs de Cloudflare. Le nom de domaine reste payant chez le registraire.
+Au moment de la rédaction, le plan gratuit de Cloudflare suffit pour un démarrage : Workers 100 000 requêtes par jour ; D1 5 Go de stockage, 5 millions de lectures par jour, 100 000 écritures par jour ; R2 10 Go-mois de stockage, 1 million d'opérations de classe A et 10 millions de classe B par mois (abonnement R2 à activer, voir partie 1). Vérifiez les limites actuelles sur la page de tarifs de Cloudflare. Le nom de domaine reste payant chez le registraire.
 
 ---
 
@@ -84,8 +84,9 @@ This guide is for the owner. The technical commands (part 2) are run by Claude o
 ### 1. What you do (once)
 
 1. Create a free account at <https://dash.cloudflare.com/sign-up> (email + password, confirm the email). Turn on two-factor authentication.
-2. Create an API token: *My Profile → API Tokens → Create Token → template "Edit Cloudflare Workers"*. Then add two account permissions: **D1: Edit** and **Workers R2 Storage: Edit**. Keep "All zones" and your account.
-3. Give the token to Claude only through the **secure form** Claude shows you. Never paste it in chat, email or WhatsApp. After launch you can delete the token from the same screen.
+2. Turn on R2 (photo storage): *Cloudflare Dashboard → Storage & databases → R2 → Overview*, then complete the checkout flow to add an R2 subscription. Cloudflare may ask for a payment method. R2 is free to get started: at the time of writing, 10 GB-month of storage, 1 million Class A and 10 million Class B operations per month are included, and a pilot shop's photos stay well inside that. Without this step, creating the bucket (part 2, step 3) fails. Docs: <https://developers.cloudflare.com/r2/get-started/>
+3. Create an API token: *My Profile → API Tokens → Create Token → template "Edit Cloudflare Workers"*. Then add two account permissions: **D1: Edit** and **Workers R2 Storage: Edit**. Keep "All zones" and your account.
+4. Give the token to Claude only through the **secure form** Claude shows you. Never paste it in chat, email or WhatsApp. After launch you can delete the token from the same screen.
 
 ### 2. What Claude (or a developer) runs
 
@@ -96,30 +97,30 @@ From the project folder, with the token in `CLOUDFLARE_API_TOKEN`:
 3. `npx wrangler r2 bucket create abdellis-photos`
 4. `npx wrangler d1 migrations apply abdellis --remote`
 5. `node scripts/upload-seed-photos.mjs --remote` (uploads the starter photos).
-6. Session secret: `openssl rand -base64 32`, then `npx wrangler secret put SESSION_SECRET` and paste the value.
-7. Owner account (password at least 10 characters):
+6. Owner account (password at least 10 characters):
    ```
    node scripts/create-owner.mjs --email YOUR_EMAIL --name "Your name" --password "PASSWORD" > owner.sql
    npx wrangler d1 execute abdellis --remote --file owner.sql
    rm owner.sql
    ```
-   Always `--file`, never `--command`: the password hash contains `$` characters the shell would mangle.
+   Always `--file`, never `--command`: the password hash contains `$` characters the shell would mangle. Running these three commands again with the same email resets that account to an active owner with the new password (useful for error 1102 below).
+7. **SheetJS** (admin Excel import): replace `public/admin/vendor/xlsx.mjs` with `package/xlsx.mjs` from the official <https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz>, after a byte comparison (see `public/admin/vendor/xlsx.PROVENANCE.md`).
 8. `npx wrangler deploy`: prints `https://abdellis-shop.<account>.workers.dev`.
 9. Smoke tests against that URL (Playwright must be installed):
    - `node scripts/check-storefront.mjs https://abdellis-shop.<account>.workers.dev`
-   - `node scripts/check-admin.mjs <url> <owner-email> <owner-password> <uploader-email> <uploader-password>` (creates a test uploader account)
+   - `node scripts/check-admin.mjs <url> <owner-email> <owner-password> <uploader-email> <uploader-password>`: creates (or reactivates) a test uploader account and **deactivates it at the end**. Afterwards check in *admin → Team* that it is inactive (if the script stopped early, deactivate it by hand).
    - `node scripts/check-checkout.mjs <url>`: note that this script resets the stock of product 26 using `wrangler d1 execute ... --local` commands, so it is designed for the local dev server. In production, place a test cash-on-delivery order by hand and cancel it in the admin: the stock comes back.
    - By hand: open `/`, `/collection.html`, `/mamlakat-asaka`, `/api/health`, then log in at `/admin/`.
-   - **If login fails with Cloudflare error 1102 (CPU limit exceeded)**: the password hashing (PBKDF2, `ITERATIONS` in `src/lib/auth.ts`, currently 100,000) is too heavy for the free plan. Lower that number, recreate the owner account, redeploy.
+   - **If login fails with Cloudflare error 1102 (CPU limit exceeded)**: the password hashing (PBKDF2, 100,000 iterations) is too heavy for the free plan. Lower **both** values to 50,000: `ITERATIONS` in `src/lib/auth.ts` and `PBKDF2_ITERATIONS` in `scripts/password-hash.mjs`. Redeploy (`npx wrangler deploy`), then recreate the owner account (step 6, same email: the password is stored again with the lower count), and do the same for each staff member (*admin → Team*, new password). Existing hashes keep working: verification accepts any stored hash from 1 to 100,000 iterations.
 
-### 3. Telegram alerts (new orders)
+### 3. Telegram alerts (new orders, payment receipts)
 
 1. In Telegram, talk to **@BotFather**: `/newbot`, pick a name and username, copy the **token**.
 2. Create a staff group and add the bot (and the staff).
 3. Send a message in the group, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and find `message.chat.id` (a negative number, e.g. `-100123...`).
 4. `npx wrangler secret put TELEGRAM_TOKEN` and paste the token (never in chat).
 5. In the admin: *Settings → Telegram → chat id*, paste the number, save.
-6. Place a test order: the alert should arrive in the group. Without the token or the chat id nothing is sent (the customer never sees an error).
+6. Place a test order: the alert should arrive in the group. A second alert arrives when a customer uploads a CCP / BaridiMob receipt. Without the token or the chat id nothing is sent (the customer never sees an error).
 
 ### 4. Pointing abdellis.com at the shop
 
@@ -139,11 +140,10 @@ From the project folder, with the token in `CLOUDFLARE_API_TOKEN`:
 - [ ] **CCP / BaridiMob account numbers**: admin → Settings (holder, account number, key, RIP). Only switch on when complete.
 - [ ] **Delivery fees per wilaya**: admin → Settings → "Delivery fees by wilaya" (home / desk), plus free-delivery threshold and exchange days.
 - [ ] **The 11 new wilayas** (`data/wilayas-69.json`, marked `"verified": false`): confirm names and codes: 59 Aflou, 60 Barika, 61 El Kantara, 62 Bir El Ater, 63 El Aricha, 64 Ksar Chellala, 65 Ain Oussara, 66 Messaad, 67 Ksar El Boukhari, 68 Bou Saada, 69 El Abiodh Sidi Cheikh.
-- [ ] **SheetJS**: replace `public/admin/vendor/xlsx.mjs` with the official file (see `public/admin/vendor/xlsx.PROVENANCE.md`).
 - [ ] **Mamlakat Asaka brand**: assign the relevant products to the brand (product page → Brand).
 - [ ] **Real stock**: enter each store's stock (Stock screen or Excel import).
 - [ ] Create staff accounts (admin → Team) and give them the [staff guide](STAFF-GUIDE.md).
 
 ### 7. Costs
 
-At the time of writing, Cloudflare's free plan is enough to start: Workers 100,000 requests per day; D1 5 GB storage, 5 million reads per day, 100,000 writes per day; R2 10 GB storage. Check Cloudflare's pricing page for current limits. The domain name itself is paid at the registrar.
+At the time of writing, Cloudflare's free plan is enough to start: Workers 100,000 requests per day; D1 5 GB storage, 5 million reads per day, 100,000 writes per day; R2 10 GB-month storage, 1 million Class A and 10 million Class B operations per month (the R2 subscription must be turned on, see part 1). Check Cloudflare's pricing page for current limits. The domain name itself is paid at the registrar.

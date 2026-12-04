@@ -45,13 +45,14 @@
 4. اضغط **تأكيد الطلب**، ثم **تم الشحن** عند التسليم لشركة التوصيل، ثم **تم التسليم**.
 5. **إلغاء الطلب** يُرجع القطع إلى المخزون تلقائياً (نفس الشيء لـ «مرتجع»). سيطلب منك التأكيد.
 6. يمكن للمالك **نقل الطلب إلى محل آخر** إذا كان المخزون هناك.
+7. لا يمكن للزبون أن تكون له أكثر من 3 طلبات «جديد» أو «بانتظار الدفع» في نفس الوقت (ولا أكثر من 20 طلباً في الساعة من نفس الاتصال). عندها يطلب منه الموقع الاتصال بالمحل: سجّل طلبه بالهاتف، وأكّد أو ألغِ طلباته القديمة.
 
 ![قائمة الطلبات](img/ar-orders.png)
 ![تفاصيل الطلب](img/ar-order-detail.png)
 
 ## 5. وصل CCP / BaridiMob
 
-الطلب بحالة «بانتظار الدفع» يرسل فيه الزبون صورة وصل.
+الطلب بحالة «بانتظار الدفع» يرسل فيه الزبون صورة وصل، ويصل تنبيه في مجموعة تيليغرام.
 
 1. افتح الطلب وانظر إلى **وصل الدفع**.
 2. تحقق من المبلغ والاسم والتاريخ في حسابك (CCP أو BaridiMob).
@@ -131,12 +132,13 @@ Important : si vous êtes « Photographe », le produit est **enregistré comme 
 4. Touchez **Confirmer la commande**, puis **Marquer expédiée** quand le colis part, puis **Marquer livrée**.
 5. **Annuler la commande** remet automatiquement le stock (idem pour « Marquer retournée »). Une confirmation est demandée.
 6. Le propriétaire peut **déplacer la commande vers un autre magasin** s'il a le stock.
+7. Un client ne peut pas avoir plus de 3 commandes « Nouvelle » ou « Attente paiement » en même temps (ni plus de 20 commandes par heure depuis la même connexion). Le site lui demande alors d'appeler le magasin : prenez sa commande au téléphone, et confirmez ou annulez ses anciennes commandes.
 
 ![Détail d'une commande](img/fr-order-detail.png)
 
 ## 5. Vérifier un reçu CCP / BaridiMob
 
-Pour une commande « Attente paiement », le client envoie une photo du reçu.
+Pour une commande « Attente paiement », le client envoie une photo du reçu ; une alerte arrive dans le groupe Telegram.
 
 1. Ouvrez la commande et regardez **Reçu de paiement**.
 2. Vérifiez montant, nom et date sur votre compte (CCP ou BaridiMob).

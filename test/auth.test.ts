@@ -79,7 +79,7 @@ describe("password hashing", () => {
 describe("create-owner SQL", () => {
   it("escapes quotes, normalises email, embeds a verifiable hash", async () => {
     const sql: string = await ownerSql({ email: "  O'Neil@X.dz ", name: "Jean d'Arc", password: "owner-pass-123" });
-    const m = /^INSERT INTO users \(email, name, pass_hash, role, store_id, active\) VALUES \('((?:[^']|'')*)', '((?:[^']|'')*)', '([^']*)', 'owner', NULL, 1\);$/.exec(sql);
+    const m = /^INSERT INTO users \(email, name, pass_hash, role, store_id, active\) VALUES \('((?:[^']|'')*)', '((?:[^']|'')*)', '([^']*)', 'owner', NULL, 1\)\n  ON CONFLICT\(email\) DO UPDATE SET name = excluded\.name, pass_hash = excluded\.pass_hash, role = 'owner', store_id = NULL, active = 1;$/.exec(sql);
     expect(m).not.toBeNull();
     expect(m![1].replace(/''/g, "'")).toBe("o'neil@x.dz");
     expect(m![2].replace(/''/g, "'")).toBe("Jean d'Arc");
@@ -88,6 +88,16 @@ describe("create-owner SQL", () => {
     await env.DB.exec("DELETE FROM users");
     await env.DB.prepare(sql).run();
     expect((await env.DB.prepare("SELECT email FROM users").first<{ email: string }>())!.email).toBe("o'neil@x.dz");
+  });
+  it("running it again for the same email resets that owner's password (re-hash after lowering ITERATIONS)", async () => {
+    await env.DB.prepare(await ownerSql({ email: "boss@x.dz", name: "Boss", password: "first-pass-123" })).run();
+    const id = (await env.DB.prepare("SELECT id FROM users WHERE email = 'boss@x.dz'").first<{ id: number }>())!.id;
+    await env.DB.prepare("UPDATE users SET active = 0 WHERE id = ?").bind(id).run();
+    await env.DB.prepare(await ownerSql({ email: "Boss@X.dz", name: "Boss 2", password: "second-pass-456" })).run();
+    const u = (await env.DB.prepare("SELECT id, name, pass_hash, role, active FROM users WHERE email = 'boss@x.dz'").first<any>())!;
+    expect(u).toMatchObject({ id, name: "Boss 2", role: "owner", active: 1 });
+    expect(await verifyPassword("second-pass-456", u.pass_hash)).toBe(true);
+    expect(await verifyPassword("first-pass-123", u.pass_hash)).toBe(false);
   });
 });
 

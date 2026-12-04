@@ -3,5 +3,4 @@ export type Env = {
   PHOTOS: R2Bucket;
   ASSETS: Fetcher;
   TELEGRAM_TOKEN?: string;
-  SESSION_SECRET: string;
 };
