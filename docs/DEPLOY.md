@@ -1,0 +1,149 @@
+# Mise en ligne d'Abdellis / Deploying Abdellis
+
+[Français](#français) · [English](#english)
+
+---
+
+## Français
+
+Ce guide est pour le propriétaire. Les commandes techniques (partie 2) sont lancées par Claude ou par un développeur : vous n'avez rien à taper.
+
+### 1. Ce que vous faites (une seule fois)
+
+1. Créez un compte gratuit sur <https://dash.cloudflare.com/sign-up> (e-mail + mot de passe, confirmez l'e-mail). Activez la double authentification.
+2. Créez un jeton d'API : *Mon profil → Jetons d'API → Créer un jeton → modèle « Edit Cloudflare Workers »*. Ajoutez ensuite deux autorisations de compte : **D1 : Modifier** et **Workers R2 Storage : Modifier**. Gardez « Toutes les zones » et votre compte.
+3. Donnez le jeton à Claude uniquement par le **formulaire sécurisé** que Claude affiche. Ne l'envoyez jamais dans le chat, par e-mail ou par WhatsApp. Après la mise en ligne, vous pouvez supprimer le jeton depuis le même écran.
+
+### 2. Ce que Claude (ou un développeur) lance
+
+Depuis le dossier du projet, avec le jeton dans la variable `CLOUDFLARE_API_TOKEN` :
+
+1. `npm ci`
+2. `npx wrangler d1 create abdellis` : copiez le `database_id` affiché dans `wrangler.jsonc` (à la place des zéros).
+3. `npx wrangler r2 bucket create abdellis-photos`
+4. `npx wrangler d1 migrations apply abdellis --remote`
+5. `node scripts/upload-seed-photos.mjs --remote` (envoie les photos de départ).
+6. Secret de session : `openssl rand -base64 32`, puis `npx wrangler secret put SESSION_SECRET` et coller la valeur.
+7. Compte propriétaire (mot de passe de 10 caractères minimum) :
+   ```
+   node scripts/create-owner.mjs --email VOTRE_EMAIL --name "Votre nom" --password "MOT_DE_PASSE" > owner.sql
+   npx wrangler d1 execute abdellis --remote --file owner.sql
+   rm owner.sql
+   ```
+   Toujours avec `--file`, jamais `--command` : l'empreinte du mot de passe contient des `$` que le terminal déformerait.
+8. `npx wrangler deploy` : affiche l'adresse `https://abdellis-shop.<compte>.workers.dev`.
+9. Tests de fumée sur cette adresse (Playwright doit être installé) :
+   - `node scripts/check-storefront.mjs https://abdellis-shop.<compte>.workers.dev`
+   - `node scripts/check-admin.mjs <url> <email-proprio> <mot-de-passe> <email-photographe> <mot-de-passe>` (crée un compte photographe de test)
+   - `node scripts/check-checkout.mjs <url>` : attention, ce script prépare et remet à zéro le stock du produit 26 avec des commandes `wrangler d1 execute ... --local` ; il est conçu pour le serveur local. En production, faites plutôt une commande test à la main (paiement à la livraison), puis annulez-la dans l'admin : le stock revient.
+   - À la main : ouvrir `/`, `/collection.html`, `/mamlakat-asaka`, `/api/health`, puis se connecter sur `/admin/`.
+   - **Si la connexion échoue avec l'erreur Cloudflare 1102 (limite de CPU dépassée)** : le calcul du mot de passe (PBKDF2, `ITERATIONS` dans `src/lib/auth.ts`, actuellement 100 000) est trop lourd pour le plan gratuit. Il faut baisser ce nombre, recréer le compte propriétaire, redéployer.
+
+### 3. Alertes Telegram (nouvelles commandes)
+
+1. Dans Telegram, parlez à **@BotFather** : `/newbot`, choisissez un nom et un identifiant, copiez le **jeton**.
+2. Créez un groupe pour l'équipe et ajoutez-y le bot (et le personnel).
+3. Envoyez un message dans le groupe, puis ouvrez `https://api.telegram.org/bot<JETON>/getUpdates` : repérez `message.chat.id` (nombre négatif, ex. `-100123…`).
+4. `npx wrangler secret put TELEGRAM_TOKEN` et collez le jeton (jamais dans le chat).
+5. Dans l'admin : *Réglages → Telegram → Identifiant du chat Telegram*, collez le nombre, enregistrez.
+6. Passez une commande test : le message doit arriver dans le groupe. Sans jeton ou sans identifiant, rien n'est envoyé (aucune erreur côté client).
+
+### 4. Brancher abdellis.com sur la boutique
+
+1. Dans Cloudflare : *Ajouter un domaine* → `abdellis.com` → plan **Free**. Cloudflare affiche deux serveurs de noms.
+2. Chez le registraire du domaine, remplacez les serveurs de noms par ces deux-là. La propagation peut prendre de quelques minutes à 24 h.
+3. Quand Cloudflare indique « Actif » : *Workers & Pages → abdellis-shop → Paramètres → Domaines et routes → Ajouter → Domaine personnalisé* → `abdellis.com` (puis `www.abdellis.com`).
+4. **Gardez Netlify en marche** jusqu'à ce que `https://abdellis.com` affiche la nouvelle boutique. Ensuite seulement, supprimez les sites Netlify (`abdellis`, `abdelli-shoes` et les `remove-netlify-badge-*`). Cela supprime aussi définitivement le bandeau « Powered by Netlify ».
+
+### 5. Plus tard
+
+- **abdellis.com.dz** : enregistrement auprès d'un registraire algérien avec le registre de commerce (RC) de l'entreprise, puis même procédure (ajouter le domaine, l'ajouter comme domaine personnalisé du même Worker).
+- **Paiement par carte (Chargily : Edahabia / CIB)** : nécessite RC + NIF. C'est le plan 2.
+
+### 6. Avant d'ouvrir au public
+
+- [ ] **Mentions légales** : dans `src/routes/catalog.ts`, objet `CONFIG_STATIC.company` : raison sociale, forme juridique, RC, NIF, NIS, adresse, e-mail, hébergeur. Ces valeurs entre crochets apparaissent dans le pied de page et la page légale. (Modification du code puis redéploiement.)
+- [ ] **Comptes CCP / BaridiMob** : admin → Réglages (titulaire, numéro de compte, clé, RIP). Activer seulement quand tout est rempli.
+- [ ] **Frais de livraison par wilaya** : admin → Réglages → « Frais de livraison par wilaya » (domicile / bureau), plus livraison gratuite à partir de X DA et jours d'échange.
+- [ ] **Les 11 nouvelles wilayas** (`data/wilayas-69.json`, marquées `"verified": false`) : confirmer noms et codes : 59 Aflou, 60 Barika, 61 El Kantara, 62 Bir El Ater, 63 El Aricha, 64 Ksar Chellala, 65 Ain Oussara, 66 Messaad, 67 Ksar El Boukhari, 68 Bou Saada, 69 El Abiodh Sidi Cheikh.
+- [ ] **SheetJS** : remplacer `public/admin/vendor/xlsx.mjs` par le fichier officiel (voir `public/admin/vendor/xlsx.PROVENANCE.md`).
+- [ ] **Marque Mamlakat Asaka** : rattacher les produits concernés à cette marque (fiche produit → Marque).
+- [ ] **Stock réel** : saisir le stock de chaque magasin (écran Stock ou import Excel).
+- [ ] Créer les comptes du personnel (admin → Équipe) et leur remettre le [guide du personnel](STAFF-GUIDE.md).
+
+### 7. Coûts
+
+Au moment de la rédaction, le plan gratuit de Cloudflare suffit pour un démarrage : Workers 100 000 requêtes par jour ; D1 5 Go de stockage, 5 millions de lectures par jour, 100 000 écritures par jour ; R2 10 Go de stockage. Vérifiez les limites actuelles sur la page de tarifs de Cloudflare. Le nom de domaine reste payant chez le registraire.
+
+---
+
+## English
+
+This guide is for the owner. The technical commands (part 2) are run by Claude or a developer; you do not have to type them.
+
+### 1. What you do (once)
+
+1. Create a free account at <https://dash.cloudflare.com/sign-up> (email + password, confirm the email). Turn on two-factor authentication.
+2. Create an API token: *My Profile → API Tokens → Create Token → template "Edit Cloudflare Workers"*. Then add two account permissions: **D1: Edit** and **Workers R2 Storage: Edit**. Keep "All zones" and your account.
+3. Give the token to Claude only through the **secure form** Claude shows you. Never paste it in chat, email or WhatsApp. After launch you can delete the token from the same screen.
+
+### 2. What Claude (or a developer) runs
+
+From the project folder, with the token in `CLOUDFLARE_API_TOKEN`:
+
+1. `npm ci`
+2. `npx wrangler d1 create abdellis`: copy the printed `database_id` into `wrangler.jsonc` (replacing the zeros).
+3. `npx wrangler r2 bucket create abdellis-photos`
+4. `npx wrangler d1 migrations apply abdellis --remote`
+5. `node scripts/upload-seed-photos.mjs --remote` (uploads the starter photos).
+6. Session secret: `openssl rand -base64 32`, then `npx wrangler secret put SESSION_SECRET` and paste the value.
+7. Owner account (password at least 10 characters):
+   ```
+   node scripts/create-owner.mjs --email YOUR_EMAIL --name "Your name" --password "PASSWORD" > owner.sql
+   npx wrangler d1 execute abdellis --remote --file owner.sql
+   rm owner.sql
+   ```
+   Always `--file`, never `--command`: the password hash contains `$` characters the shell would mangle.
+8. `npx wrangler deploy`: prints `https://abdellis-shop.<account>.workers.dev`.
+9. Smoke tests against that URL (Playwright must be installed):
+   - `node scripts/check-storefront.mjs https://abdellis-shop.<account>.workers.dev`
+   - `node scripts/check-admin.mjs <url> <owner-email> <owner-password> <uploader-email> <uploader-password>` (creates a test uploader account)
+   - `node scripts/check-checkout.mjs <url>`: note that this script resets the stock of product 26 using `wrangler d1 execute ... --local` commands, so it is designed for the local dev server. In production, place a test cash-on-delivery order by hand and cancel it in the admin: the stock comes back.
+   - By hand: open `/`, `/collection.html`, `/mamlakat-asaka`, `/api/health`, then log in at `/admin/`.
+   - **If login fails with Cloudflare error 1102 (CPU limit exceeded)**: the password hashing (PBKDF2, `ITERATIONS` in `src/lib/auth.ts`, currently 100,000) is too heavy for the free plan. Lower that number, recreate the owner account, redeploy.
+
+### 3. Telegram alerts (new orders)
+
+1. In Telegram, talk to **@BotFather**: `/newbot`, pick a name and username, copy the **token**.
+2. Create a staff group and add the bot (and the staff).
+3. Send a message in the group, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and find `message.chat.id` (a negative number, e.g. `-100123...`).
+4. `npx wrangler secret put TELEGRAM_TOKEN` and paste the token (never in chat).
+5. In the admin: *Settings → Telegram → chat id*, paste the number, save.
+6. Place a test order: the alert should arrive in the group. Without the token or the chat id nothing is sent (the customer never sees an error).
+
+### 4. Pointing abdellis.com at the shop
+
+1. In Cloudflare: *Add a domain* → `abdellis.com` → **Free** plan. Cloudflare shows two nameservers.
+2. At the domain registrar, replace the nameservers with those two. Propagation takes minutes to 24 hours.
+3. When Cloudflare shows "Active": *Workers & Pages → abdellis-shop → Settings → Domains & Routes → Add → Custom Domain* → `abdellis.com` (then `www.abdellis.com`).
+4. **Keep Netlify running** until `https://abdellis.com` shows the new shop. Only then delete the Netlify sites (`abdellis`, `abdelli-shoes`, the `remove-netlify-badge-*` ones). This also removes the "Powered by Netlify" badge for good.
+
+### 5. Later
+
+- **abdellis.com.dz**: register through an Algerian registrar using the company's commercial register (RC), then repeat the same steps (add the domain, add it as a Custom Domain on the same Worker).
+- **Card payments (Chargily: Edahabia / CIB)** need RC + NIF. This is Plan 2.
+
+### 6. Before going live checklist
+
+- [ ] **Legal details**: in `src/routes/catalog.ts`, object `CONFIG_STATIC.company`: legal name, legal form, RC, NIF, NIS, address, email, host. The bracketed placeholders currently show in the footer and the legal page. (A code change, then redeploy.)
+- [ ] **CCP / BaridiMob account numbers**: admin → Settings (holder, account number, key, RIP). Only switch on when complete.
+- [ ] **Delivery fees per wilaya**: admin → Settings → "Delivery fees by wilaya" (home / desk), plus free-delivery threshold and exchange days.
+- [ ] **The 11 new wilayas** (`data/wilayas-69.json`, marked `"verified": false`): confirm names and codes: 59 Aflou, 60 Barika, 61 El Kantara, 62 Bir El Ater, 63 El Aricha, 64 Ksar Chellala, 65 Ain Oussara, 66 Messaad, 67 Ksar El Boukhari, 68 Bou Saada, 69 El Abiodh Sidi Cheikh.
+- [ ] **SheetJS**: replace `public/admin/vendor/xlsx.mjs` with the official file (see `public/admin/vendor/xlsx.PROVENANCE.md`).
+- [ ] **Mamlakat Asaka brand**: assign the relevant products to the brand (product page → Brand).
+- [ ] **Real stock**: enter each store's stock (Stock screen or Excel import).
+- [ ] Create staff accounts (admin → Team) and give them the [staff guide](STAFF-GUIDE.md).
+
+### 7. Costs
+
+At the time of writing, Cloudflare's free plan is enough to start: Workers 100,000 requests per day; D1 5 GB storage, 5 million reads per day, 100,000 writes per day; R2 10 GB storage. Check Cloudflare's pricing page for current limits. The domain name itself is paid at the registrar.
