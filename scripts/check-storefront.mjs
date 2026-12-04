@@ -13,7 +13,7 @@ const shot = async (page, name) => { if (shots) await page.screenshot({ path: `$
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: "ar-DZ" });
-await ctx.addInitScript(() => { try { localStorage.setItem("abdellis-lang", "ar"); } catch (e) {} });
+await ctx.addInitScript(() => { try { if (!localStorage.getItem("abdellis-lang")) localStorage.setItem("abdellis-lang", "ar"); } catch (e) {} });
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
@@ -124,6 +124,9 @@ for (const path of ["/", "/collection.html", "/stores.html", "/mamlakat-asaka", 
     await page.goto(base + path);
     await page.waitForTimeout(150);
     const txt = await page.evaluate(() => document.body.innerText + " " + document.title + " " + document.querySelector('meta[name=description]')?.content);
+    const active = await page.evaluate(() => document.documentElement.lang);
+    console.log(`  sweep ${path} lang=${active}`);
+    if (active !== lang) ok(false, `page ${path} rendered in ${active}, expected ${lang}`);
     if (/\b58\b|٥٨/.test(txt)) ok(false, `"58" text on ${path} (${lang})`);
   }
 }
