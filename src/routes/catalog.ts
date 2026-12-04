@@ -4,7 +4,7 @@ import type { Env } from "../env";
 export const catalog = new Hono<{ Bindings: Env }>();
 
 // Constants that are not (yet) settings. Same values as the old static data.js.
-const CONFIG_STATIC = {
+export const CONFIG_STATIC = {
   facebook: "https://www.facebook.com/profile.php?id=100064311240304",
   embedMaps: true,
   sampleNotice: false,

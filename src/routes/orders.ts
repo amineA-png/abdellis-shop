@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Env } from "../env";
 import { isMobile, toE164 } from "../lib/phone";
 import { deliveryFee } from "../lib/money";
+import { notifyNewOrder } from "../lib/telegram";
 
 export const orders = new Hono<{ Bindings: Env }>();
 
@@ -162,7 +163,16 @@ orders.post("/api/orders", async (c) => {
   for (let attempt = 0; attempt < 8; attempt++) {
     const number = newNumber(now);
     const r = await reserve(db, store, lines, { number, status, source, b, subtotal, fee, total, ts });
-    if (r === "ok") return Response.json({ number, total, status, payment: b.payment }, { status: 201 });
+    if (r === "ok") {
+      c.executionCtx.waitUntil(
+        notifyNewOrder(c.env, {
+          number, total, name: b.name, phone: toE164(b.phone), wilaya: b.wilaya, payment: b.payment, delivery: b.delivery,
+          storeId: b.delivery === "pickup" ? b.pickupStore! : null,
+          items: lines.map((l) => ({ name: l.name, color: l.color, size: l.size, qty: l.qty })),
+        }),
+      );
+      return Response.json({ number, total, status, payment: b.payment }, { status: 201 });
+    }
     if (r === "out_of_stock") return outOfStock(await availability());
     // "collision": order number already taken, whole batch rolled back; retry with a new number
   }
