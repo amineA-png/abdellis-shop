@@ -1,4 +1,5 @@
 import { SELF, env } from "cloudflare:test";
+import { reserve } from "../src/routes/orders";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const vid = async (color = "white", size = 38) =>
@@ -111,6 +112,11 @@ describe("POST /api/orders", () => {
     expect(res.status).toBe(201);
     const o = await order(((await res.json()) as any).number);
     expect(o).toMatchObject({ fee: 0, total: 5900, pickup_store: "mamlakat-asaka", store_id: "mamlakat-asaka" });
+    await env.DB.prepare("INSERT OR REPLACE INTO stores (id,name_ar,name_fr,name_en,wilaya,kind,sells_online,brand,active) VALUES ('offline','e','e','e',16,'retail',0,'abdellis',1)").run();
+    const off = await post(body({ delivery: "pickup", pickupStore: "offline" }));
+    expect(off.status).toBe(400);
+    expect(((await off.json()) as any).fields).toContain("pickupStore");
+    await env.DB.prepare("DELETE FROM stores WHERE id='offline'").run();
     const bad = await post(body({ delivery: "pickup", pickupStore: "bba-wholesale" }));
     expect(bad.status).toBe(400);
     expect(((await bad.json()) as any).fields).toContain("pickupStore");
@@ -128,6 +134,7 @@ describe("POST /api/orders", () => {
     expect(await f(body({ items: [] }))).toContain("items");
     expect(await f(body({ items: [{ productId: 26, color: "white", size: 38, qty: 10 }] }))).toContain("items");
     expect(await f(body({ items: [{ productId: 26, color: "pink", size: 38, qty: 1 }] }))).toContain("items");
+    expect(await f(body({ items: Array(21).fill({ productId: 26, color: "white", size: 38, qty: 1 }) }))).toContain("items");
     expect(await f(body({ delivery: "air" }))).toContain("delivery");
     expect(await f(body({ lang: "de" }))).toContain("lang");
     const r = await SELF.fetch("https://shop.test/api/orders", { method: "POST", body: "nope" });
@@ -150,5 +157,30 @@ describe("POST /api/orders", () => {
     const o = await order(j.number);
     const it = await env.DB.prepare("SELECT name FROM order_items WHERE order_id=?").bind(o.id).first<any>();
     expect(it.name).toBe("نواج");
+  });
+});
+
+describe("reserve() batch failure path", () => {
+  it("rolls back every statement when a line goes negative (stale pre-check)", async () => {
+    await setStock(5, "black", 38);
+    const line = async (color: string, q: number) => ({ variantId: await vid(color, 38), productId: 26, color, size: 38, qty: q, price: 5900, name: "Nuage" });
+    // black fits (decremented first in the batch), white wants 9 > 3 -> CHECK fails
+    const lines = [await line("black", 2), await line("white", 9)];
+    const b: any = { name: "Amine Test", phone: "0559860705", wilaya: 16, commune: "Bab", address: "12 rue", delivery: "home", payment: "cod", lang: "fr", note: "" };
+    const r = await reserve(env.DB, "mamlakat-asaka", lines, { number: "AB-261204-0001", status: "new", source: "web", b, subtotal: 1, fee: 0, total: 1, ts: new Date().toISOString() });
+    expect(r).toBe("out_of_stock");
+    expect(await qty("black", 38)).toBe(5);
+    expect(await qty()).toBe(3);
+    for (const t of ["orders", "order_items", "order_events"])
+      expect((await env.DB.prepare(`SELECT COUNT(*) c FROM ${t}`).first<any>()).c).toBe(0);
+  });
+
+  it("returns collision on a duplicate order number and rolls back stock", async () => {
+    const line = { variantId: await vid(), productId: 26, color: "white", size: 38, qty: 1, price: 5900, name: "Nuage" };
+    const b: any = { name: "Amine Test", phone: "0559860705", wilaya: 16, commune: "Bab", address: "12 rue", delivery: "home", payment: "cod", lang: "fr", note: "" };
+    const o = { number: "AB-261204-0002", status: "new", source: "web", b, subtotal: 1, fee: 0, total: 1, ts: new Date().toISOString() };
+    expect(await reserve(env.DB, "mamlakat-asaka", [line], o)).toBe("ok");
+    expect(await reserve(env.DB, "mamlakat-asaka", [line], o)).toBe("collision");
+    expect(await qty()).toBe(2);
   });
 });

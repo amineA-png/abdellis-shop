@@ -15,7 +15,7 @@ const Item = z.object({
 
 const Body = z
   .object({
-    items: z.array(Item).min(1),
+    items: z.array(Item).min(1).max(20),
     name: z.string().trim().min(3),
     phone: z.string().refine(isMobile),
     wilaya: z.number().int().min(1).max(69),
@@ -35,12 +35,49 @@ const Body = z
 
 const invalid = (fields: string[]) => Response.json({ error: "invalid", fields: [...new Set(fields)] }, { status: 400 });
 
-type Line = { variantId: number; productId: number; color: string; size: number; qty: number; price: number; name: string };
+export type Line = { variantId: number; productId: number; color: string; size: number; qty: number; price: number; name: string };
 
 const pad = (n: number, w: number) => String(n).padStart(w, "0");
 function newNumber(now: Date) {
   const rnd = crypto.getRandomValues(new Uint32Array(1))[0] % 10000;
   return `AB-${pad(now.getUTCFullYear() % 100, 2)}${pad(now.getUTCMonth() + 1, 2)}${pad(now.getUTCDate(), 2)}-${pad(rnd, 4)}`;
+}
+
+export type OrderRow = { number: string; status: string; source: string; b: z.infer<typeof Body>; subtotal: number; fee: number; total: number; ts: string };
+
+/** Atomically reserve stock and insert the order in ONE D1 batch (a single transaction). */
+export async function reserve(db: D1Database, store: string, lines: Line[], o: OrderRow): Promise<"ok" | "out_of_stock" | "collision"> {
+  const { number, status, source, b, subtotal, fee, total, ts } = o;
+  const stmts = [
+    ...lines.map((l) => db.prepare("UPDATE stock SET qty = qty - ? WHERE variant_id = ? AND store_id = ?").bind(l.qty, l.variantId, store)),
+    db
+      .prepare(
+        `INSERT INTO orders (number, store_id, status, source, name, phone, wilaya, commune, address, delivery, pickup_store, payment,
+           subtotal, fee, total, lang, note, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      )
+      .bind(number, store, status, source, b.name, toE164(b.phone), b.wilaya, b.commune, b.address ?? "", b.delivery,
+        b.delivery === "pickup" ? b.pickupStore! : null, b.payment, subtotal, fee, total, b.lang, b.note ?? "", ts, ts),
+    ...lines.map((l) =>
+      db
+        .prepare(
+          `INSERT INTO order_items (order_id, variant_id, product_id, name, color, size, qty, unit_price)
+           VALUES ((SELECT id FROM orders WHERE number = ?), ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .bind(number, l.variantId, l.productId, l.name, l.color, l.size, l.qty, l.price),
+    ),
+    db
+      .prepare("INSERT INTO order_events (order_id, at, from_status, to_status) VALUES ((SELECT id FROM orders WHERE number = ?), ?, NULL, ?)")
+      .bind(number, ts, status),
+  ];
+  try {
+    await db.batch(stmts);
+    return "ok";
+  } catch (e: any) {
+    const msg = String(e?.message ?? e) + String(e?.cause?.message ?? "");
+    if (msg.includes("orders.number")) return "collision";
+    if (msg.includes("CHECK constraint failed")) return "out_of_stock";
+    throw e;
+  }
 }
 
 orders.post("/api/orders", async (c) => {
@@ -78,7 +115,7 @@ orders.post("/api/orders", async (c) => {
   // Candidate stores.
   let candidates: string[];
   if (b.delivery === "pickup") {
-    const st = await db.prepare("SELECT id FROM stores WHERE id = ? AND active = 1").bind(b.pickupStore).first<{ id: string }>();
+    const st = await db.prepare("SELECT id FROM stores WHERE id = ? AND active = 1 AND sells_online = 1").bind(b.pickupStore).first<{ id: string }>();
     if (!st) return invalid(["pickupStore"]);
     candidates = [st.id];
   } else {
@@ -124,36 +161,10 @@ orders.post("/api/orders", async (c) => {
 
   for (let attempt = 0; attempt < 8; attempt++) {
     const number = newNumber(now);
-    const stmts = [
-      ...lines.map((l) => db.prepare("UPDATE stock SET qty = qty - ? WHERE variant_id = ? AND store_id = ?").bind(l.qty, l.variantId, store)),
-      db
-        .prepare(
-          `INSERT INTO orders (number, store_id, status, source, name, phone, wilaya, commune, address, delivery, pickup_store, payment,
-             subtotal, fee, total, lang, note, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        )
-        .bind(number, store, status, source, b.name, toE164(b.phone), b.wilaya, b.commune, b.address ?? "", b.delivery,
-          b.delivery === "pickup" ? b.pickupStore! : null, b.payment, subtotal, fee, total, b.lang, b.note ?? "", ts, ts),
-      ...lines.map((l) =>
-        db
-          .prepare(
-            `INSERT INTO order_items (order_id, variant_id, product_id, name, color, size, qty, unit_price)
-             VALUES ((SELECT id FROM orders WHERE number = ?), ?, ?, ?, ?, ?, ?, ?)`,
-          )
-          .bind(number, l.variantId, l.productId, l.name, l.color, l.size, l.qty, l.price),
-      ),
-      db
-        .prepare("INSERT INTO order_events (order_id, at, from_status, to_status) VALUES ((SELECT id FROM orders WHERE number = ?), ?, NULL, ?)")
-        .bind(number, ts, status),
-    ];
-    try {
-      await db.batch(stmts);
-      return Response.json({ number, total, status, payment: b.payment }, { status: 201 });
-    } catch (e: any) {
-      const msg = String(e?.message ?? e) + String(e?.cause?.message ?? "");
-      if (msg.includes("orders.number")) continue; // number collision: whole batch rolled back, retry
-      if (msg.includes("CHECK constraint failed")) return outOfStock(await availability()); // batch rolled back
-      throw e;
-    }
+    const r = await reserve(db, store, lines, { number, status, source, b, subtotal, fee, total, ts });
+    if (r === "ok") return Response.json({ number, total, status, payment: b.payment }, { status: 201 });
+    if (r === "out_of_stock") return outOfStock(await availability());
+    // "collision": order number already taken, whole batch rolled back; retry with a new number
   }
   return Response.json({ error: "server_error" }, { status: 500 });
 });
