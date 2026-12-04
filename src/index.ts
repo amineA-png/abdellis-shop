@@ -8,6 +8,7 @@ import { adminUsers } from "./routes/admin/users";
 import { adminOrders } from "./routes/admin/orders";
 import { adminProducts } from "./routes/admin/products";
 import { adminStock } from "./routes/admin/stock";
+import { adminImport } from "./routes/admin/import";
 import { adminSettings } from "./routes/admin/settings";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -25,6 +26,7 @@ app.route("/", adminUsers);
 app.route("/", adminOrders);
 app.route("/", adminProducts);
 app.route("/", adminStock);
+app.route("/", adminImport);
 app.route("/", adminSettings);
 
 // Anything not handled above is served from the static site in public/.

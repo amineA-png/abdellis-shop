@@ -49,6 +49,9 @@ const patchSchema = z.object({
   colors: fields.colors, sizes: fields.sizes,
 }).partial();
 
+const MAX_VARIANTS = 120;
+const tooMany = (colors: unknown[], [min, max]: number[]) => colors.length * (max - min + 1) > MAX_VARIANTS;
+
 const slugify = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "product";
 
@@ -140,6 +143,7 @@ adminProducts.post("/admin/api/products", async (c) => {
   if (!parsed.success) return err(c, "invalid", 400);
   const b = parsed.data;
   const db = c.env.DB;
+  if (tooMany(b.colors, b.sizes)) return err(c, "too_many_variants", 400);
   const brand = b.brand ?? "abdellis";
   if (!(await brandExists(db, brand))) return err(c, "invalid", 400, { fields: ["brand"] });
   // Uploaders can only create drafts; publishing is for owner/manager.
@@ -212,6 +216,7 @@ adminProducts.patch("/admin/api/products/:id{[0-9]+}", async (c) => {
     const colors = b.colors ?? [...new Set(vs.map((v) => v.color))];
     const sizes = b.sizes ?? [Math.min(...vs.map((v) => v.size)), Math.max(...vs.map((v) => v.size))];
     if (!colors.length || !Number.isFinite(sizes[0]) || !Number.isFinite(sizes[1])) return err(c, "invalid", 400);
+    if (tooMany(colors, sizes)) return err(c, "too_many_variants", 400);
     stmts.push(...syncVariants(db, id, colors, sizes as [number, number]));
   }
   await db.batch(stmts);

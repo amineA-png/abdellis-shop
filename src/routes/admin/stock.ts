@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
+import { upsertStockStmt, unknownSkus } from "../../lib/stock";
 import { canSeeStore, requireUser, type AuthEnv } from "../../lib/auth";
 
 export const adminStock = new Hono<AuthEnv>();
@@ -41,18 +42,9 @@ adminStock.put("/admin/api/stock", async (c) => {
   const skus = rows.map((r) => r.sku);
   if (new Set(skus).size !== skus.length) return c.json({ error: "invalid" }, 400);
 
-  const unknown = (
-    await db.prepare("SELECT j.value AS sku FROM json_each(?) j LEFT JOIN variants v ON v.sku = j.value WHERE v.id IS NULL").bind(JSON.stringify(skus)).all<{ sku: string }>()
-  ).results.map((r) => r.sku);
+  const unknown = await unknownSkus(db, skus);
   if (unknown.length) return c.json({ error: "unknown_sku", skus: unknown }, 400);
 
-  await db.batch(
-    rows.map((r) =>
-      db.prepare(
-        `INSERT INTO stock (variant_id, store_id, qty) SELECT id, ?, ? FROM variants WHERE sku = ?
-         ON CONFLICT(variant_id, store_id) DO UPDATE SET qty = excluded.qty`,
-      ).bind(storeId, r.qty, r.sku),
-    ),
-  );
+  await upsertStockStmt(db, storeId, rows).run();
   return c.json({ ok: true, updated: rows.length });
 });

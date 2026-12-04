@@ -90,6 +90,18 @@ describe("products", () => {
     }
   });
 
+  it("caps colours x sizes at 120 (create and patch) with too_many_variants", async () => {
+    const colors = Array.from({ length: 6 }, (_, i) => "c" + i);
+    const r = await call("POST", "/admin/api/products", owner, base({ colors, sizes: [30, 50] })); // 6 x 21 = 126
+    expect(r.status).toBe(400);
+    expect(await r.json()).toEqual({ error: "too_many_variants" });
+    const ok = await create(owner, { colors, sizes: [30, 49] }); // 6 x 20 = 120
+    expect(ok.res.status).toBe(201);
+    const p = await call("PATCH", `/admin/api/products/${ok.body.id}`, owner, { sizes: [30, 50] });
+    expect(p.status).toBe(400);
+    expect(((await p.json()) as any).error).toBe("too_many_variants");
+  });
+
   it("uploader cannot change the price of a published product (403) but can edit other fields", async () => {
     const id = (await create(owner, { status: "published" })).body.id;
     const r = await call("PATCH", `/admin/api/products/${id}`, uploader, { price: 1 });
