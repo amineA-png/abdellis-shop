@@ -1,7 +1,8 @@
 // Checkout + order page check (Playwright, 390x844, French) against a running `npx wrangler dev --local`.
 // Usage: node scripts/check-checkout.mjs http://localhost:8799 [shotsDir]
 // Needs: product 26 published, ccp + baridimob enabled in settings, mamlakat-asaka selling online. It resets stock of 26/white/38,39 itself,
-// clears the local order_attempts table (the 20-orders-per-IP-per-hour limit would otherwise trip on repeated runs from localhost)
+// clears the local order_attempts and lookup_attempts tables (the 20-orders-per-IP-per-hour and 30-lookups-per-10-minutes
+// limits would otherwise trip on repeated runs from localhost)
 // and uses a fresh random phone number per run (at most 3 open orders per phone).
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
@@ -45,7 +46,7 @@ async function fillForm({ method = "home", pay = "cod", name = "Amine Test", pho
 }
 const phoneInUrl = () => page.url().includes(P0.slice(4)) || /phone|[?&]p=/.test(page.url());
 
-d1("DELETE FROM order_attempts");
+d1("DELETE FROM order_attempts; DELETE FROM lookup_attempts");
 // ---- layout of the cards
 setStock(6);
 await page.goto(base + "/checkout.html");

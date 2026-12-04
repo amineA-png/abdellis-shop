@@ -265,13 +265,14 @@ const seen = await pub.evaluate(([n]) => { const p = window.ABDELLIS.products.fi
 ok(seen && seen.s38 === 5, `public /collection.html lists the product with size 38 available (${JSON.stringify(seen)})`);
 await pub.close();
 
-// orders: a CCP order from the public API, then the owner's detail flow
-const ord = await page.evaluate(async (id) => {
+// orders: a CCP order from the public API, then the owner's detail flow (a fresh phone each run: at most 3 open orders per phone)
+const PH = "0559" + String(Math.floor(Math.random() * 1e6)).padStart(6, "0");
+const ord = await page.evaluate(async ([id, PH]) => {
   const r = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
-    items: [{ productId: id, color: "black", size: 38, qty: 1 }], name: "Karim Test", phone: "0559860705", wilaya: 16, commune: "Alger", address: "Rue 1",
+    items: [{ productId: id, color: "black", size: 38, qty: 1 }], name: "Karim Test", phone: PH, wilaya: 16, commune: "Alger", address: "Rue 1",
     delivery: "home", payment: "ccp", lang: "fr" }) });
   return { s: r.status, j: await r.json() };
-}, productId);
+}, [productId, PH]);
 ok(ord.s === 201 && ord.j.status === "awaiting_payment", "public order (ccp) created -> awaiting_payment " + ord.s);
 
 // shelf semantics: the grid shows shelf = online + reserved, with the hint, while the order is open
@@ -305,8 +306,8 @@ ok((await page.locator(".row-card").count()) >= 1, "orders: status chip filters"
 await page.click(".row-card");
 await page.waitForSelector("#actions");
 const waHref = await page.getAttribute("a.btn-wa", "href");
-ok(/^https:\/\/wa\.me\/213559860705\?text=/.test(waHref) && decodeURIComponent(waHref).includes("Bonjour Karim Test"), "order detail: WhatsApp link wa.me/<digits> with recap in the order's language (fr)");
-ok((await page.getAttribute('a[href^="tel:"]', "href")) === "tel:+213559860705", "order detail: call button");
+ok(waHref.startsWith("https://wa.me/213" + PH.slice(1) + "?text=") && decodeURIComponent(waHref).includes("Bonjour Karim Test"), "order detail: WhatsApp link wa.me/<digits> with recap in the order's language (fr)");
+ok((await page.getAttribute('a[href^="tel:"]', "href")) === "tel:+213" + PH.slice(1), "order detail: call button");
 ok((await page.locator("[data-to]").allTextContents()).length === 1, "awaiting_payment: only 'cancel' + 'payment received' offered");
 await audit(page, "order-detail", "ar");
 await page.click("[data-paid]");
