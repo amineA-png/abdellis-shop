@@ -5,6 +5,7 @@ import { orders } from "./routes/orders";
 import { photos } from "./routes/photos";
 import { adminAuth } from "./routes/admin/auth";
 import { adminUsers } from "./routes/admin/users";
+import { adminOrders } from "./routes/admin/orders";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -18,6 +19,7 @@ app.route("/", photos);
 app.route("/", orders);
 app.route("/", adminAuth);
 app.route("/", adminUsers);
+app.route("/", adminOrders);
 
 // Anything not handled above is served from the static site in public/.
 app.all("*", (c) => c.env.ASSETS.fetch(c.req.raw));
