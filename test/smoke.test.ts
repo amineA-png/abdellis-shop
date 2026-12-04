@@ -8,6 +8,17 @@ describe("worker skeleton", () => {
     expect(await res.text()).toContain("Abdellis");
   });
 
+  it("serves the custom 404 page, with status 404, for unknown paths (assets not_found_handling)", async () => {
+    for (const path of ["/no-such-page", "/deep/nested/path.html"]) {
+      const res = await SELF.fetch("https://shop.test" + path);
+      expect(res.status, path).toBe(404);
+      const html = await res.text();
+      expect(html).toContain('data-page="notfound"');
+      expect(html).toContain('<base href="/">'); // so its relative styles.css / data.js / app.js load from any depth
+    }
+    expect((await SELF.fetch("https://shop.test/order.html")).status).toBe(200);
+  });
+
   it("reports health with a live D1 connection", async () => {
     const res = await SELF.fetch("https://shop.test/api/health");
     expect(res.status).toBe(200);

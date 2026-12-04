@@ -56,9 +56,26 @@ describe("GET /data.js", () => {
     expect(p.colors.sort()).toEqual(["black", "tan", "white"]);
     expect(p.img).toBe("/photos/seed/women-cloud.jpg");
     expect(p.photos).toEqual(["/photos/seed/women-cloud.jpg"]);
+    expect(p.photoColors).toEqual([""]);
     expect(p.name.ar).toBe("نواج");
     expect(p.name.fr).toBeTruthy();
     expect(p.stock.white["38"]).toBe(0);
+  });
+
+  it("photoColors runs parallel to photos (colour tag per photo, '' when untagged)", async () => {
+    await env.DB.prepare("DELETE FROM photos WHERE product_id = 26 AND r2_key LIKE 'products/26/%'").run();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO photos (product_id, r2_key, color, sort) VALUES (26, 'products/26/b.jpg', 'black', 2)"),
+      env.DB.prepare("INSERT INTO photos (product_id, r2_key, color, sort) VALUES (26, 'products/26/t.jpg', 'tan', 1)"),
+    ]);
+    try {
+      const p = nuage(await load());
+      expect(p.photos).toEqual(["/photos/seed/women-cloud.jpg", "/photos/products/26/t.jpg", "/photos/products/26/b.jpg"]);
+      expect(p.photoColors).toEqual(["", "tan", "black"]);
+      expect(p.img).toBe(p.photos[0]);
+    } finally {
+      await env.DB.prepare("DELETE FROM photos WHERE product_id = 26 AND r2_key LIKE 'products/26/%'").run();
+    }
   });
 
   it("omits drafts", async () => {

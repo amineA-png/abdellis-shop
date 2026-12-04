@@ -911,3 +911,15 @@ textarea.field { resize: vertical; font-family: var(--font); }
 .co-err ul { margin: 6px 0; padding-inline-start: 20px; font-weight: 600; }
 #coWa { margin-top: 10px; }
 .pick { margin-top: 10px; }
+/* Colours the storefront has no swatch for (custom colours added by staff): neutral grey, darker ring */
+.dot.unk, .sw.unk { box-shadow: 0 0 0 1.5px var(--mut); }
+.sw.unk[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--red); }
+/* Quick view: photo thumbnails when a product has several photos */
+.qv-pics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
+.qv-pics button { width: 56px; height: 56px; padding: 0; border: 2px solid var(--line); border-radius: 10px; background: var(--bg2); overflow: hidden; cursor: pointer; }
+.qv-pics button[aria-pressed="true"] { border-color: var(--red); }
+.qv-pics img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Track-my-order menu link: short label in the desktop bar, full label in the mobile menu */
+.nl-track { white-space: nowrap; }
+.nl-track .t-long { display: none; }
+@media (max-width: 1060px) { .nl-track .t-long { display: inline; } .nl-track .t-short { display: none; } }

@@ -47,7 +47,7 @@ export async function loadProducts(db: D1Database, filter: { cat?: string; brand
   if (filter.brand) { where.push("brand = ?"); binds.push(filter.brand); }
   const [prods, photoRows, stockRows] = await db.batch<Row>([
     db.prepare(`SELECT * FROM products WHERE ${where.join(" AND ")} ORDER BY id`).bind(...binds),
-    db.prepare("SELECT product_id, r2_key FROM photos ORDER BY product_id, sort, id"),
+    db.prepare("SELECT product_id, r2_key, color FROM photos ORDER BY product_id, sort, id"),
     db.prepare(
       `SELECT v.product_id, v.color, v.size, COALESCE(SUM(CASE WHEN s.sells_online = 1 THEN st.qty ELSE 0 END), 0) AS qty
        FROM variants v LEFT JOIN stock st ON st.variant_id = v.id LEFT JOIN stores s ON s.id = st.store_id
@@ -57,7 +57,9 @@ export async function loadProducts(db: D1Database, filter: { cat?: string; brand
   ]).then((r) => r.map((x) => x.results));
 
   return prods.map((p) => {
-    const photos = photoRows.filter((r) => r.product_id === p.id).map((r) => "/photos/" + r.r2_key);
+    const own = photoRows.filter((r) => r.product_id === p.id);
+    const photos = own.map((r) => "/photos/" + r.r2_key);
+    const photoColors = own.map((r) => r.color ?? ""); // parallel to photos: the colour each photo shows, "" if untagged
     const stock: Record<string, Record<string, number>> = {};
     const sizes: number[] = [];
     for (const r of stockRows) {
@@ -72,7 +74,7 @@ export async function loadProducts(db: D1Database, filter: { cat?: string; brand
       colors: Object.keys(stock),
       price: p.price, was: p.was,
       size: sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : [0, 0],
-      tag: p.tag, img: photos[0] ?? "", sample: false, brand: p.brand, photos, stock,
+      tag: p.tag, img: photos[0] ?? "", sample: false, brand: p.brand, photos, photoColors, stock,
     };
   });
 }

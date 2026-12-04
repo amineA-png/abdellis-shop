@@ -27,7 +27,7 @@ const fields = {
   price: int(0, 10_000_000),
   was: int(0, 10_000_000),
   wholesalePrice: int(0, 10_000_000),
-  tag: z.string().trim().max(30),
+  tag: z.enum(["", "new", "best"]), // the storefront only knows these badges (and renders the value)
   brand: z.string().min(1).max(50),
   status: z.enum(STATUSES),
   colors: z.array(color).min(1).max(12).refine((a) => new Set(a).size === a.length),

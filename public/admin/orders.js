@@ -1,6 +1,6 @@
 // Orders: list (status chips, search, paging) and detail (customer, items, receipt, WhatsApp/call, status buttons).
 import { get, post } from "./api.js";
-import { t, tl, getLang } from "./i18n.js";
+import { t, tl, getLang, colorName } from "./i18n.js";
 import { esc, $, $$, money, fmtDate, localPhone, toast, toastError, confirmBox, busy, spinner, empty, errorBlock, loadStores, storeOptions } from "./ui.js";
 
 const STATUSES = ["new", "awaiting_payment", "confirmed", "shipped", "delivered", "cancelled", "returned"];
@@ -12,7 +12,6 @@ const NEXT = {
   shipped: ["delivered", "returned", "cancelled"],
   delivered: ["returned"],
 };
-const colorLabel = (c) => (t("c_" + c) === "c_" + c ? c : t("c_" + c));
 const CONFIRM = new Set(["cancelled", "returned"]);
 const badge = (s) => `<span class="badge st-${esc(s)}">${esc(t("st_" + s))}</span>`;
 
@@ -71,7 +70,7 @@ async function list(el, me) {
 }
 
 function recap(o, lang) {
-  const lines = o.items.map((i) => `- ${i.name} (${tl(lang, "c_" + i.color) === "c_" + i.color ? i.color : tl(lang, "c_" + i.color)} ${i.size}) x${i.qty} = ${money2(i.unitPrice * i.qty, lang)}`);
+  const lines = o.items.map((i) => `- ${i.name} (${colorName(i.color, lang)} ${i.size}) x${i.qty} = ${money2(i.unitPrice * i.qty, lang)}`);
   const place = (lang === "ar" ? o.wilayaName.ar : o.wilayaName.fr) || o.wilaya;
   return [
     tl(lang, "wa_hello", { name: o.name }),
@@ -113,7 +112,7 @@ async function detail(el, number, me) {
     </section>
     <section class="card">
       <h3>${esc(t("itemsTitle"))}</h3>
-      ${o.items.map((i) => `<div class="line"><span>${esc(i.name)} <span class="muted">(${esc(colorLabel(i.color))} · ${esc(i.size)})</span> × ${esc(i.qty)}</span><strong>${esc(money(i.unitPrice * i.qty))}</strong></div>`).join("")}
+      ${o.items.map((i) => `<div class="line"><span>${esc(i.name)} <span class="muted">(${esc(colorName(i.color))} · ${esc(i.size)})</span> × ${esc(i.qty)}</span><strong>${esc(money(i.unitPrice * i.qty))}</strong></div>`).join("")}
       <div class="line"><span>${esc(t("subtotal"))}</span><span>${esc(money(o.subtotal))}</span></div>
       <div class="line"><span>${esc(t("fee"))}</span><span>${esc(money(o.fee))}</span></div>
       <div class="line total"><span>${esc(t("total"))}</span><strong>${esc(money(o.total))}</strong></div>

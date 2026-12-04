@@ -1,7 +1,10 @@
 // Storefront check (Playwright, 390x844, Arabic). Usage:
 //   node scripts/check-storefront.mjs http://localhost:8799 [shotsDir]
 // Needs some stock > 0 on at least one published product (local D1: UPDATE stock SET qty=2 ...).
+// The custom-colour / colour-photo section adds a "light_blue" variant and two tagged photos to product 27 in the LOCAL
+// D1 (npx wrangler d1 execute abdellis --local) and removes them again at the end.
 import { createRequire } from "node:module";
+import { execSync } from "node:child_process";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
@@ -10,6 +13,8 @@ const shots = process.argv[3] || "";
 let failed = 0;
 const ok = (cond, msg) => { console.log((cond ? "PASS " : "FAIL ") + msg); if (!cond) failed++; };
 const shot = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
+const d1 = (sql) => execSync(`npx wrangler d1 execute abdellis --local --command "${sql}"`, { stdio: "ignore" });
+const CUSTOM_CLEANUP = "DELETE FROM photos WHERE product_id = 27 AND sort >= 100; DELETE FROM stock WHERE variant_id IN (SELECT id FROM variants WHERE sku = '27-light_blue-38'); DELETE FROM variants WHERE sku = '27-light_blue-38'";
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: "ar-DZ" });
@@ -21,6 +26,7 @@ page.on("console", (m) => {
   if (m.type() !== "error") return;
   const u = m.location().url || "";
   if (/fonts\.(googleapis|gstatic)\.com|google\.com\/maps/.test(u)) return; // third-party, may be blocked offline
+  if (/\/no\/such\/page$/.test(u)) return; // the 404 check below requests it on purpose
   errors.push("console: " + m.text() + " " + u);
 });
 
@@ -135,6 +141,98 @@ await page.evaluate(() => localStorage.setItem("abdellis-lang", "ar"));
 await page.goto(base + "/");
 await page.waitForSelector("#featured");
 await shot(page, "t4-home-ar");
+
+// ---- track my order: menu + footer link on every page, lookup form on order.html (number + phone)
+for (const path of ["/", "/collection.html", "/stores.html", "/mamlakat-asaka", "/checkout.html", "/order.html"]) {
+  await page.goto(base + path);
+  await page.waitForSelector("#ftr .foot");
+  const nav = await page.locator('#nav a[href="order.html"]').count(), foot = await page.locator('#ftr a[href="order.html"]').count();
+  if (!(nav === 1 && foot === 1)) ok(false, `track-my-order link in menu (${nav}) and footer (${foot}) on ${path}`);
+}
+ok(true, "track-my-order link in the menu and the footer of every page");
+await page.goto(base + "/");
+await page.waitForSelector("#ftr .foot");
+ok((await page.textContent('#ftr a[href="order.html"]')).trim() === "تتبّع طلبي", "track link reads «تتبّع طلبي»");
+await page.evaluate(() => sessionStorage.clear());
+await page.click('#ftr a[href="order.html"]');
+await page.waitForSelector("#orForm");
+ok((await page.locator("#orForm #orn").count()) === 1 && (await page.locator("#orForm #orp").count()) === 1, "order page offers the number + phone form");
+await page.click("#burger");
+await page.waitForTimeout(400);
+ok(await page.locator('#nav a[href="order.html"]').isVisible(), "track link visible in the open mobile menu");
+await shot(page, "fix-track-menu-ar");
+await page.keyboard.press("Escape");
+
+// ---- FAQ: no WhatsApp-only / 2-hour promise
+for (const l of ["ar", "fr", "en"]) {
+  await page.evaluate((x) => localStorage.setItem("abdellis-lang", x), l);
+  await page.goto(base + "/");
+  await page.waitForSelector('[data-i="a1"]', { state: "attached" });
+  await page.waitForTimeout(150);
+  const a1 = await page.evaluate(() => document.querySelector('[data-i="a1"]').textContent);
+  ok(!/2 ?h|ساعتين|heures|hours/.test(a1) && /CCP/.test(a1) && /BaridiMob/.test(a1), `FAQ "how do I order" (${l}) names the site checkout, no time promise`);
+}
+await page.evaluate(() => localStorage.setItem("abdellis-lang", "ar"));
+
+// ---- custom 404 page: status 404, styled, header/footer rendered, from any depth
+{
+  const r = await page.goto(base + "/no/such/page");
+  ok(r.status() === 404, `unknown path answers 404 (${r.status()})`);
+  await page.waitForSelector("#ftr .foot");
+  const styled = await page.evaluate(() => getComputedStyle(document.querySelector(".foot")).backgroundColor !== "rgba(0, 0, 0, 0)" || document.styleSheets.length > 1);
+  ok(styled && (await page.locator(".nf h1").count()) === 1, "404 page loads its styles and scripts from a nested path");
+  await shot(page, "fix-404-ar");
+}
+
+// ---- custom colour (not one of the 8 known) and colour-tagged photos in the quick view
+try {
+  d1(CUSTOM_CLEANUP);
+  d1("INSERT INTO variants (product_id, color, size, sku) VALUES (27, 'light_blue', 38, '27-light_blue-38'); " +
+    "INSERT INTO stock (variant_id, store_id, qty) SELECT id, 'mamlakat-asaka', 2 FROM variants WHERE sku = '27-light_blue-38'; " +
+    "INSERT INTO photos (product_id, r2_key, color, sort) VALUES (27, 'seed/clog-noir.jpg', 'light_blue', 100), (27, 'seed/clog-creme.jpg', 'black', 101)");
+  // A fresh context: /data.js is cacheable for 60 s, and the page above already holds a copy without these rows.
+  const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: "ar-DZ" });
+  await ctx2.addInitScript(() => { try { if (!localStorage.getItem("abdellis-lang")) localStorage.setItem("abdellis-lang", "ar"); } catch (e) {} });
+  const cp = await ctx2.newPage();
+  cp.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  await cp.goto(base + "/collection.html#all");
+  await cp.waitForSelector("#grid .card");
+  const dot = cp.locator('[data-view="27"]').first().locator("xpath=ancestor::article").locator(".dot.unk");
+  ok((await dot.count()) === 1 && (await dot.getAttribute("title")) === "light blue", "card: unknown colour gets a neutral dot titled «light blue»");
+  await cp.click('[data-view="27"]');
+  await cp.waitForSelector(".qv-info");
+  ok((await cp.locator(".qv-pics button").count()) === 3, "quick view shows a thumbnail per photo (3)");
+  const sw = cp.locator('[data-qv=color][data-v="light_blue"]');
+  ok((await sw.getAttribute("class")).includes("unk") && (await sw.getAttribute("aria-label")).startsWith("light blue"), "quick view: unknown colour swatch is neutral and labelled «light blue»");
+  await sw.click();
+  await cp.waitForTimeout(300);
+  ok((await cp.getAttribute(".qv-stage > img.photo", "src")).endsWith("seed/clog-noir.jpg"), "choosing light_blue shows the photo tagged light_blue");
+  ok((await cp.textContent("#qvCol")).trim() === "light blue", "selected colour label reads «light blue»");
+  ok((await cp.getAttribute("#qvWa", "href")).includes(encodeURIComponent("light blue")), "WhatsApp order message names «light blue»");
+  await shot(cp, "fix-custom-colour-qv-ar");
+  await cp.click('.qv-pics button[data-i="0"]');
+  ok((await cp.getAttribute(".qv-stage > img.photo", "src")).endsWith("seed/women-wave.jpg"), "a photo thumbnail switches the main photo");
+  await cp.click('[data-qv=color][data-v="black"]');
+  await cp.waitForTimeout(300);
+  ok((await cp.getAttribute(".qv-stage > img.photo", "src")).endsWith("seed/clog-creme.jpg"), "choosing black shows the photo tagged black");
+  await cp.click('[data-qv=color][data-v="light_blue"]');
+  await cp.click('#qvSizes [data-v="38"]');
+  await cp.click("[data-qv=add]");
+  await cp.waitForSelector("#bag .lines");
+  ok((await cp.textContent("#bag .l-meta")).includes("light blue"), "bag line names «light blue»");
+  await shot(cp, "fix-custom-colour-bag-ar");
+  // a product with a single photo shows no thumbnails
+  await cp.evaluate(() => { localStorage.removeItem("abdellis-bag"); });
+  await cp.goto(base + "/collection.html#all");
+  await cp.waitForSelector("#grid .card");
+  const single = await cp.evaluate(() => (window.ABDELLIS.products.find((p) => p.photos.length === 1) || {}).id);
+  await cp.click(`[data-view="${single}"]`);
+  await cp.waitForSelector(".qv-info");
+  ok((await cp.locator(".qv-pics").count()) === 0 && (await cp.locator(".qv-stage > img.photo").count()) === 1, "single-photo product: main photo, no thumbnails");
+  await ctx2.close();
+} finally {
+  d1(CUSTOM_CLEANUP);
+}
 
 ok(errors.length === 0, "no console errors" + (errors.length ? ": " + errors.join(" | ") : ""));
 await browser.close();

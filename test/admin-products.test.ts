@@ -113,6 +113,19 @@ describe("products", () => {
     expect((await call("PATCH", `/admin/api/products/${d}`, uploader, { price: 1000 })).status).toBe(200);
   });
 
+  it("tag is one of the storefront's badges: '', new, best (it is rendered on the public site)", async () => {
+    const seeded = (await env.DB.prepare("SELECT DISTINCT tag FROM products").all<{ tag: string }>()).results.map((r) => r.tag);
+    for (const tg of seeded) expect(["", "new", "best"]).toContain(tg);
+    const id = (await create(owner, { status: "published" })).body.id;
+    for (const tag of ['new" onmouseover="alert(1)', "<img src=x onerror=alert(1)>", "sale", "NEW"]) {
+      const r = await call("PATCH", `/admin/api/products/${id}`, uploader, { tag });
+      expect(r.status, tag).toBe(400);
+      expect(((await r.json()) as any).error).toBe("invalid");
+    }
+    expect((await create(owner, { tag: "x" })).res.status).toBe(400);
+    for (const tag of ["best", "new", ""]) expect((await call("PATCH", `/admin/api/products/${id}`, uploader, { tag })).status).toBe(200);
+  });
+
   it("PATCH sizes 36-41 -> 40-43 keeps variants with stock (hidden), deletes empty ones, adds 42-43; unhides when back", async () => {
     const id = (await create(owner, { colors: ["white"], status: "published" })).body.id;
     await env.DB.prepare("UPDATE stock SET qty=3 WHERE store_id=? AND variant_id=(SELECT id FROM variants WHERE sku=?)").bind(A, `${id}-white-36`).run();
