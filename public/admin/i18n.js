@@ -1,0 +1,36 @@
+// Admin strings. Arabic (default, RTL) and French are complete; English is not offered in the admin.
+import { AR, FR } from "./strings.js";
+
+const DICT = { ar: AR, fr: FR };
+const KEY = "abdellis-admin-lang";
+let lang = "ar";
+try { const s = localStorage.getItem(KEY); if (s === "fr" || s === "ar") lang = s; } catch (e) { /* private mode */ }
+
+export const getLang = () => lang;
+export function setLang(l) {
+  lang = l === "fr" ? "fr" : "ar";
+  try { localStorage.setItem(KEY, lang); } catch (e) { /* ignore */ }
+}
+
+/** Translate in an explicit language (used for the WhatsApp recap, which follows the order's language). */
+export function tl(l, key, vars) {
+  let s = DICT[l]?.[key] ?? DICT.fr[key] ?? key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+  return s;
+}
+export const t = (key, vars) => tl(lang, key, vars);
+
+const ALIAS = {
+  "email already used": "emailUsed",
+  "manager needs an existing storeId": "managerStore",
+  "you cannot deactivate or demote yourself": "selfDemote",
+};
+/** User-facing text for a failed API call (ApiError): machine code first, then HTTP status. */
+export function errorText(e) {
+  if (!e || typeof e.status !== "number") return t("err_generic");
+  const byCode = ALIAS[e.code] || e.code;
+  if (byCode && DICT.fr["err_" + byCode]) return t("err_" + byCode);
+  if (DICT.fr["err_" + e.status]) return t("err_" + e.status);
+  if (e.status === 0) return t("err_network");
+  return t("err_generic");
+}
