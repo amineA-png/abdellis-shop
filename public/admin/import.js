@@ -1,6 +1,6 @@
 // Stock import from .xlsx / .csv (SheetJS loaded lazily here only). Preview, dry run, then apply.
-import { post } from "./api.js";
-import { t } from "./i18n.js";
+import { get, post } from "./api.js";
+import { t, getLang, colorName } from "./i18n.js";
 import { esc, $, toast, toastError, busy, loadStores, storeOptions } from "./ui.js";
 
 const SKU_NAMES = ["sku", "code", "reference", "barcode"];
@@ -25,6 +25,26 @@ export function extractRows(aoa, firstRow = 0) {
     rows.push({ line: firstRow + r + 1, sku: String(a ?? "").trim(), qty: String(b ?? "").trim() });
   }
   return { rows };
+}
+
+/**
+ * Pure: GET /admin/api/stock rows -> CSV text of the import template (sku, product, colour, size, qty = shelf count).
+ * Headers are names extractRows accepts; ";" is the list separator of French/Arabic Excel (the importer sniffs either);
+ * the UTF-8 BOM makes Excel show Arabic names. Re-importing it unchanged writes the same numbers back.
+ */
+export function templateCsv(rows, lang = getLang()) {
+  const head = lang === "ar" ? ["sku", "المنتج", "اللون", "المقاس", "الكمية"] : ["sku", "produit", "couleur", "pointure", "quantité"];
+  const cell = (v, text) => {
+    let s = String(v ?? "");
+    if (text && /^[=+\-@\t\r]/.test(s)) s = "'" + s; // a name must never run as a spreadsheet formula
+    return /[";,\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const lines = [head.map((h) => cell(h)).join(";")];
+  for (const r of rows) {
+    const name = lang === "ar" ? r.nameAr || r.name : r.name || r.nameAr;
+    lines.push([cell(r.sku), cell(name, true), cell(colorName(r.color, lang), true), cell(r.size), cell(r.qty + (r.reserved || 0))].join(";"));
+  }
+  return "\uFEFF" + lines.join("\r\n") + "\r\n";
 }
 
 /** Cell text verbatim: strings stay as typed (leading zeros, barcodes); numbers use their displayed text when it is plain digits. */
@@ -59,11 +79,23 @@ export async function render(el, params, me) {
     <a class="back" href="#/stock">${esc(t("back"))}</a>
     <p class="muted">${esc(t("importHelp"))}</p>
     ${stores.length > 1 ? `<label class="field"><span>${esc(t("store"))}</span><select id="iStore">${storeOptions(stores, store)}</select></label>` : ""}
+    <button class="btn btn-ghost btn-block" id="iTpl" type="button">${esc(t("downloadTemplate"))}</button>
+    <p class="muted small">${esc(t("templateHelp"))}</p>
     <label class="btn btn-red btn-block" tabindex="0">${esc(t("chooseFile"))}<input id="iFile" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden></label>
     <div id="iOut"></div>`;
   const out = $("#iOut", el);
   $("label.btn", el).addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#iFile", el).click(); } });
   $("#iStore", el)?.addEventListener("change", (e) => { store = e.target.value; if (rows.length) dry(); });
+  $("#iTpl", el).addEventListener("click", (e) => busy(e.currentTarget, async () => {
+    try {
+      const r = await get(`/stock?store=${encodeURIComponent(store)}`);
+      const url = URL.createObjectURL(new Blob([templateCsv(r.rows)], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = `stock-${store}-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (e2) { toastError(e2); }
+  }));
 
   async function send(dryRun) {
     let updated = 0; const skipped = [];

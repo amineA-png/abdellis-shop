@@ -1,9 +1,10 @@
 // Admin walkthrough (Playwright, 390x844, Arabic then French) against a running `npx wrangler dev` with local D1.
 // Usage: node scripts/check-admin.mjs <baseUrl> <ownerEmail> <ownerPass> <uploaderEmail> <uploaderPass> [shotsDir]
 // Prepare: apply migrations locally, create the owner (scripts/create-owner.mjs --file into local D1), upload the seed photos
-// (scripts/upload-seed-photos.mjs --local). The uploader is created here through the users API as the owner.
+// (scripts/upload-seed-photos.mjs --local). The uploader is created (or reactivated) here through the users API as the owner,
+// and deactivated again at the end.
 import { createRequire } from "node:module";
-import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const require = createRequire(import.meta.url);
@@ -105,8 +106,11 @@ await page.fill("[name=password]", OWNER_PASS);
 await page.click("#loginForm button[type=submit]");
 await page.waitForSelector(".tabs");
 const made = await page.evaluate(async ([e, p]) => {
-  const have = await (await fetch("/admin/api/users")).json();
-  if (have.some((u) => u.email === e.toLowerCase())) return 200; // re-run: already created
+  const have = (await (await fetch("/admin/api/users")).json()).find((u) => u.email === e.toLowerCase());
+  if (have) { // re-run: this script deactivated it at the end of the last run
+    const r = await fetch("/admin/api/users/" + have.id, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ active: true, password: p }) });
+    return r.status;
+  }
   const r = await fetch("/admin/api/users", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: e, name: "Uploader Test", password: p, role: "uploader" }) });
   return r.status;
 }, [UP_EMAIL, UP_PASS]);
@@ -210,6 +214,8 @@ await page.click("#gSave");
 await page.waitForSelector(".toast:not(.err)");
 await page.reload(); await page.waitForSelector("#stockGrid [data-sku]");
 ok((await page.inputValue('#stockGrid [data-sku$="-black-38"]')) === "2", "stock grid: size 38 = 2 persisted");
+const skuShown = await page.$$eval("#stockGrid .cell", (cs) => cs.every((c) => c.querySelector(".sku")?.textContent === c.querySelector("input").dataset.sku));
+ok(skuShown, "stock grid: every cell shows its SKU");
 await audit(page, "product-owner-edit", "ar");
 
 // stock grid must send only the cells the user changed (an untouched cell may have moved on the server meanwhile)
@@ -267,6 +273,29 @@ const ord = await page.evaluate(async (id) => {
   return { s: r.status, j: await r.json() };
 }, productId);
 ok(ord.s === 201 && ord.j.status === "awaiting_payment", "public order (ccp) created -> awaiting_payment " + ord.s);
+
+// shelf semantics: the grid shows shelf = online + reserved, with the hint, while the order is open
+await go(page, "#/products/" + productId); await page.waitForSelector("#stockGrid [data-sku]");
+ok((await page.inputValue('#stockGrid [data-sku$="-black-38"]')) === "5", "stock grid: shows the shelf count (5) while 1 pair is reserved");
+const hint = await page.textContent('#stockGrid .cell:has([data-sku$="-black-38"]) .cell-hint');
+ok(/4/.test(hint || "") && /1/.test(hint || ""), "stock grid: hint online 4 / reserved 1 -> " + hint);
+
+// import template: download for the store, re-import unchanged -> nothing changes
+const stockNow = () => page.evaluate(async () => (await (await fetch("/admin/api/stock?store=mamlakat-asaka")).json()).rows.map((r) => [r.sku, r.qty, r.reserved]));
+const before = await stockNow();
+await go(page, "#/import"); await page.waitForSelector("#iTpl");
+const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#iTpl")]);
+const tplPath = join(tmp, dl.suggestedFilename());
+await dl.saveAs(tplPath);
+const tpl = readFileSync(tplPath, "utf8");
+ok(tpl.charCodeAt(0) === 0xfeff, "template: starts with a UTF-8 BOM");
+ok(/^\uFEFFsku;المنتج;اللون;المقاس;الكمية\r\n/.test(tpl), "template: Arabic headers the importer accepts");
+ok(tpl.includes(`${productId}-black-38;`) && new RegExp(`${productId}-black-38;[^\\r]*;38;5\\r`).test(tpl), "template: product row with the shelf count (5)");
+ok(/^stock-mamlakat-asaka-\d{4}-\d{2}-\d{2}\.csv$/.test(dl.suggestedFilename()), "template: file name " + dl.suggestedFilename());
+await page.setInputFiles("#iFile", tplPath);
+await page.waitForSelector("#iGo");
+await page.click("#iGo"); await page.waitForSelector("#iOut .card:not(:has(#iGo))");
+ok(JSON.stringify(await stockNow()) === JSON.stringify(before), "template re-imported unchanged: no stock value changed");
 await go(page, "#/orders"); await page.waitForSelector(".row-card");
 await page.fill("#q", "0559"); await page.waitForTimeout(700);
 ok((await page.locator(".row-card").count()) >= 1, "orders: search by phone finds the order");
@@ -326,6 +355,12 @@ await go(fr, "#/users"); await fr.waitForSelector("#uForm"); await audit(fr, "us
 // language switch is remembered
 await fr.click("#langBtn"); await fr.waitForTimeout(300);
 ok((await fr.getAttribute("html", "dir")) === "rtl" && (await fr.evaluate(() => localStorage.getItem("abdellis-admin-lang"))) === "ar", "language switch -> Arabic, stored in localStorage");
+// leave no usable test account behind: deactivate the uploader this script created (re-runs reactivate it)
+const off = await fr.evaluate(async (e) => {
+  const u = (await (await fetch("/admin/api/users")).json()).find((x) => x.email === e.toLowerCase());
+  return u ? (await fetch("/admin/api/users/" + u.id, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ active: false }) })).status : 0;
+}, UP_EMAIL);
+ok(off === 200, "test uploader deactivated at the end");
 await ctxFr.close();
 
 await browser.close();

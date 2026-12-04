@@ -24,7 +24,7 @@ export async function mountStockGrid(el, productId, me) {
         <fieldset class="colorblock"><legend>${esc(colorName(color))}</legend>
           <div class="sizes">${rows.map((x) => {
             const shelf = x.qty + (x.reserved || 0);
-            return `<label class="cell"><span>${esc(x.size)}</span><input type="number" inputmode="numeric" min="0" max="99999" step="1" value="${esc(shelf)}" data-orig="${esc(shelf)}" data-sku="${esc(x.sku)}" aria-label="${esc(colorName(color) + " " + x.size)}">${x.reserved ? `<small class="muted cell-hint">${esc(t("shelfHint", { a: x.qty, r: x.reserved }))}</small>` : ""}</label>`;
+            return `<label class="cell"><span>${esc(x.size)}</span><input type="number" inputmode="numeric" min="0" max="99999" step="1" value="${esc(shelf)}" data-orig="${esc(shelf)}" data-sku="${esc(x.sku)}" aria-label="${esc(colorName(color) + " " + x.size)}"><small class="sku" dir="ltr">${esc(x.sku)}</small>${x.reserved ? `<small class="muted cell-hint">${esc(t("shelfHint", { a: x.qty, r: x.reserved }))}</small>` : ""}</label>`;
           }).join("")}</div>
         </fieldset>`).join("") +
         `<button class="btn btn-red btn-block" id="gSave">${esc(t("saveStock"))}</button>`;

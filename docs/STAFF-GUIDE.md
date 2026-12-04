@@ -61,8 +61,11 @@
 
 ## 6. استيراد المخزون من Excel
 
-1. افتح **استيراد المخزون**.
-2. جهّز ملفاً (Excel أو CSV) سطره الأول عناوين الأعمدة: عمود الرمز باسم `sku` أو `code` أو `référence` أو `barcode`، وعمود الكمية باسم `qty` أو `quantité` أو `stock` أو `الكمية`.
+كل خانة في شاشة **المخزون** يظهر تحتها **رمزها (SKU)** بخط صغير، مثل `26-white-38`: رقم المنتج، ثم اللون، ثم المقاس. هذا الرمز هو ما يربط سطر الملف بالخانة.
+
+1. افتح **استيراد المخزون** واختر المحل.
+2. الأسهل: اضغط **تحميل النموذج**. ستحصل على ملف CSV فيه كل رموز المحل مع اسم المنتج واللون والمقاس والعدد الحالي على الرف. افتحه في Excel، **غيّر عمود الكمية فقط** (العدد الموجود على الرف، والأزواج المحجوزة تُطرح تلقائياً كما في شاشة المخزون)، ثم احفظه.
+   أو جهّز ملفك (Excel أو CSV) سطره الأول عناوين الأعمدة: عمود الرمز باسم `sku` أو `code` أو `référence` أو `barcode`، وعمود الكمية باسم `qty` أو `quantité` أو `stock` أو `الكمية`.
 3. اضغط **اختيار ملف**. تظهر **معاينة** (لا يُغيَّر شيء بعد): كم سطراً سيُحدَّث وكم سيُتجاهل ولماذا (رمز غير معروف، كمية غير صحيحة، مكرر…).
 4. إذا كانت المعاينة صحيحة اضغط **استيراد**.
 
@@ -141,8 +144,11 @@ Pour une commande « Attente paiement », le client envoie une photo du reçu.
 
 ## 6. Importer le stock depuis Excel
 
-1. Ouvrez **Import du stock**.
-2. Préparez un fichier Excel ou CSV dont la première ligne contient les titres : colonne référence nommée `sku`, `code`, `référence` ou `barcode` ; colonne quantité nommée `qty`, `quantité`, `stock` ou `الكمية`.
+Dans l'écran **Stock**, chaque case affiche en petit sa **référence (SKU)**, par exemple `26-white-38` : numéro du produit, couleur, pointure. C'est elle qui relie une ligne du fichier à la case.
+
+1. Ouvrez **Import du stock** et choisissez le magasin.
+2. Le plus simple : touchez **Télécharger le modèle**. Vous obtenez un fichier CSV avec toutes les références du magasin, le nom du produit, la couleur, la pointure et la quantité actuelle en rayon. Ouvrez-le dans Excel, **modifiez seulement la colonne quantité** (ce qui est en rayon ; les paires réservées sont déduites automatiquement, comme dans l'écran Stock), puis enregistrez.
+   Ou préparez votre propre fichier Excel ou CSV dont la première ligne contient les titres : colonne référence nommée `sku`, `code`, `référence` ou `barcode` ; colonne quantité nommée `qty`, `quantité`, `stock` ou `الكمية`.
 3. Touchez **Choisir un fichier**. Un **Aperçu** s'affiche (rien n'est encore modifié) : combien de lignes seront mises à jour, combien ignorées et pourquoi (référence inconnue, quantité invalide, doublon…).
 4. Si l'aperçu est correct, touchez **Importer**.
 

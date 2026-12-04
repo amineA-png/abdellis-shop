@@ -87,6 +87,23 @@ describe("shelf count vs available stock", () => {
     expect(await qty()).toBe(3);
   });
 
+  it("re-importing the template (shelf = qty + reserved for every row of the store) changes nothing", async () => {
+    await env.DB.prepare("UPDATE stock SET qty = 4 WHERE store_id = ? AND variant_id IN (SELECT id FROM variants WHERE product_id = 25)").bind(A).run();
+    expect((await order(2)).status).toBe(201);
+    expect((await order(1)).status).toBe(201);
+    const snapshot = async () =>
+      (await env.DB.prepare("SELECT variant_id, qty FROM stock WHERE store_id = ? ORDER BY variant_id").bind(A).all()).results;
+    const before = await snapshot();
+    const rows = (((await (await call("GET", `/admin/api/stock?store=${A}`, owner)).json()) as any).rows as any[]);
+    expect(rows.find((r) => r.sku === SKU)).toMatchObject({ qty: 2, reserved: 3 });
+    const r = await call("POST", "/admin/api/import/stock", owner, {
+      storeId: A, dryRun: false, rows: rows.map((x, i) => ({ line: i + 2, sku: x.sku, qty: String(x.qty + x.reserved) })),
+    });
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as any).skipped).toEqual([]);
+    expect(await snapshot()).toEqual(before);
+  });
+
   it("never stores a negative quantity (shelf below reservations clips to 0)", async () => {
     expect((await order(3)).status).toBe(201);
     expect((await putShelf(1)).status).toBe(200);
