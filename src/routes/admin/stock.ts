@@ -32,9 +32,9 @@ adminStock.get("/admin/api/stock", async (c) => {
       `SELECT v.sku, v.product_id, COALESCE(NULLIF(p.name_fr, ''), p.name_ar) AS name, v.color, v.size, COALESCE(st.qty, 0) AS qty
          FROM variants v JOIN products p ON p.id = v.product_id
          LEFT JOIN stock st ON st.variant_id = v.id AND st.store_id = ?1
-        WHERE v.hidden = 0 AND (?2 IS NULL OR v.product_id = ?2)
+        WHERE v.hidden = 0 ${product === undefined ? "" : "AND v.product_id = ?2"}
         ORDER BY v.product_id, v.color, v.size`,
-    ).bind(store, product === undefined ? null : Number(product)).all<any>()
+    ).bind(...(product === undefined ? [store] : [store, Number(product)])).all<any>()
   ).results;
   return c.json({ storeId: store, rows: rows.map((r) => ({ sku: r.sku, productId: r.product_id, name: r.name, color: r.color, size: r.size, qty: r.qty })) });
 });

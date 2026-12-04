@@ -38,69 +38,82 @@ const b64u = {
   dec: (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (ch) => ch.charCodeAt(0))),
 };
 
-adminOrders.get("/admin/api/orders", async (c) => {
-  const u = c.var.user;
+export type ListFilters = { status?: string; store?: string | null; q?: string; cursor?: string };
+
+/**
+ * The admin list query (exported for test/indexes.test.ts, which checks its rows_read). Every filter maps onto an index:
+ * unfiltered -> idx_orders_created, status -> idx_orders_status_created, store (+ status) -> idx_orders_store_*,
+ * phone/number prefix -> GLOB on the BINARY phone / number indexes (LIKE is case-insensitive and cannot use them),
+ * cursor -> a row-value range on (created_at, id). The item count is one indexed lookup per listed order.
+ */
+export function listOrdersStmt(db: D1Database, f: ListFilters): D1PreparedStatement | "invalid" | "empty" {
   const where: string[] = [];
   const args: unknown[] = [];
-
-  const status = c.req.query("status");
-  if (status) {
-    if (!(STATUSES as readonly string[]).includes(status)) return err(c, "invalid", 400);
+  if (f.status) {
+    if (!(STATUSES as readonly string[]).includes(f.status)) return "invalid";
     where.push("o.status = ?");
-    args.push(status);
+    args.push(f.status);
   }
-  // A manager only ever sees their own store, whatever ?store= says.
-  const store = u.role === "manager" ? u.storeId : c.req.query("store");
-  if (u.role === "manager" && !store) return c.json({ orders: [], nextCursor: null });
-  if (store) {
+  if (f.store) {
     where.push("o.store_id = ?");
-    args.push(store);
+    args.push(f.store);
   }
-
-  const q = (c.req.query("q") ?? "").trim();
+  const q = (f.q ?? "").trim();
   if (q) {
     if (/^[\d+\s-]+$/.test(q)) {
       const n = normPhone(q);
-      if (!n) return err(c, "invalid", 400);
+      if (!n) return "invalid";
       if (n.startsWith("0")) {
-        where.push("o.phone LIKE ?");
-        args.push("+213" + n.slice(1) + "%");
+        where.push("o.phone GLOB ?");
+        args.push("+213" + n.slice(1) + "*");
       } else {
-        where.push("o.phone LIKE ?");
-        args.push("%" + n + "%");
+        // Digits from the middle of a number: no index can serve a "contains" search (scan of the matching store/status).
+        where.push("instr(o.phone, ?) > 0");
+        args.push(n);
       }
     } else {
-      where.push("o.number LIKE ? ESCAPE '\\'");
-      args.push(q.toUpperCase().replace(/[\\%_]/g, "\\$&") + "%");
+      // Order numbers are AB-YYMMDD-NNNN: anything with other characters cannot match (and could carry GLOB wildcards).
+      const p = q.toUpperCase();
+      if (!/^[A-Z0-9-]+$/.test(p)) return "empty";
+      where.push("o.number GLOB ?");
+      args.push(p + "*");
     }
   }
-
-  const cursor = c.req.query("cursor");
-  if (cursor) {
+  if (f.cursor) {
     let at: string, id: number;
     try {
-      const raw = b64u.dec(cursor);
+      const raw = b64u.dec(f.cursor);
       const i = raw.lastIndexOf("|");
       at = raw.slice(0, i);
       id = Number(raw.slice(i + 1));
       if (i < 1 || !Number.isInteger(id)) throw new Error("bad");
     } catch {
-      return err(c, "invalid", 400);
+      return "invalid";
     }
-    where.push("(o.created_at < ? OR (o.created_at = ? AND o.id < ?))");
-    args.push(at, at, id);
+    where.push("(o.created_at, o.id) < (?, ?)");
+    args.push(at, id);
   }
-
-  const rows = (
-    await c.env.DB.prepare(
-      `SELECT o.id, o.number, o.status, o.name, o.phone, o.wilaya, o.total, o.payment, o.delivery, o.store_id, o.created_at,
-              (SELECT COALESCE(SUM(qty), 0) FROM order_items i WHERE i.order_id = o.id) AS item_count
-         FROM orders o ${where.length ? "WHERE " + where.join(" AND ") : ""}
-        ORDER BY o.created_at DESC, o.id DESC LIMIT ${PAGE + 1}`,
+  // The item count runs on the page only (outer query), not on every order the filter matches before the sort.
+  return db
+    .prepare(
+      `SELECT p.*, (SELECT COALESCE(SUM(qty), 0) FROM order_items i WHERE i.order_id = p.id) AS item_count FROM (
+         SELECT o.id, o.number, o.status, o.name, o.phone, o.wilaya, o.total, o.payment, o.delivery, o.store_id, o.created_at
+           FROM orders o ${where.length ? "WHERE " + where.join(" AND ") : ""}
+          ORDER BY o.created_at DESC, o.id DESC LIMIT ${PAGE + 1}
+       ) p ORDER BY p.created_at DESC, p.id DESC`,
     )
-      .bind(...args)
-      .all<any>()
-  ).results;
+    .bind(...args);
+}
+
+adminOrders.get("/admin/api/orders", async (c) => {
+  const u = c.var.user;
+  // A manager only ever sees their own store, whatever ?store= says.
+  const store = u.role === "manager" ? u.storeId : c.req.query("store");
+  if (u.role === "manager" && !store) return c.json({ orders: [], nextCursor: null });
+  const stmt = listOrdersStmt(c.env.DB, { status: c.req.query("status"), store, q: c.req.query("q"), cursor: c.req.query("cursor") });
+  if (stmt === "invalid") return err(c, "invalid", 400);
+  if (stmt === "empty") return c.json({ orders: [], nextCursor: null });
+  const rows = (await stmt.all<any>()).results;
   const page = rows.slice(0, PAGE);
   const last = page[page.length - 1];
   return c.json({
