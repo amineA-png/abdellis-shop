@@ -6,7 +6,11 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const legacyPath = ["data/legacy-data.js", "public/data.js"].map((p) => path.join(root, p)).find((p) => fs.existsSync(p));
+const legacyPath = path.join(root, "data/legacy-data.js");
+if (!fs.existsSync(legacyPath)) {
+  console.error("build-seed: data/legacy-data.js is missing. It is the frozen copy of the old static public/data.js (config + sample products); restore it from git history.");
+  process.exit(1);
+}
 const sandbox = { window: {} };
 vm.runInNewContext(fs.readFileSync(legacyPath, "utf8"), sandbox);
 const legacy = sandbox.window.ABDELLIS;
