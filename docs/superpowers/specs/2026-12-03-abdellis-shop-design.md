@@ -212,6 +212,17 @@ returned. Cancelled or returned orders put stock back.
   wilaya), Yalidine-style fees as placeholders. Stop-desk asks for the commune;
   staff pick the courier office. Courier API later.
 
+## 12b. Domains and sub-brands (owner decision, 2026-12-04)
+
+- Mamlakat Asaka is a **sub-brand of Abdellis** (same company and RC).
+- Everything runs on **abdellis.com**. No separate mamelakateasaka.com for now.
+- Each sub-brand/store gets its own branded page, e.g. **/mamlakat-asaka**:
+  its logo and colours, photos, Instagram link, map, phones and WhatsApp
+  numbers, and its products (products carry a sub-brand tag and can be filtered
+  by it).
+- **abdellis.com.dz** to be registered later with the company RC (legal Algerian
+  address), pointing to the same shop.
+
 ## 13. Open questions for the owner
 
 1. **Série (wholesale size run):** which sizes and how many pairs per pack,
