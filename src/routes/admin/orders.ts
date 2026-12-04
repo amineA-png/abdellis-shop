@@ -145,12 +145,16 @@ adminOrders.get("/admin/api/orders/:number/receipt", async (c) => {
   if (!o || !o.receipt_key) return err(c, "not_found", 404);
   const obj = await c.env.PHOTOS.get(o.receipt_key);
   if (!obj) return err(c, "not_found", 404);
+  // The stored content-type is customer-controlled: only raster image types are ever rendered inline.
+  const ct = (obj.httpMetadata?.contentType ?? "").toLowerCase().trim();
+  const safe = /^image\/(jpeg|png|webp|gif|heic|heif)$/.test(ct);
   return new Response(obj.body, {
     headers: {
-      "content-type": obj.httpMetadata?.contentType ?? "application/octet-stream",
+      "content-type": safe ? ct : "application/octet-stream",
       "cache-control": "private, no-store",
       "x-content-type-options": "nosniff",
-      "content-disposition": "inline",
+      "content-disposition": safe ? "inline" : "attachment",
+      "content-security-policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
     },
   });
 });

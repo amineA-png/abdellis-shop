@@ -134,10 +134,28 @@ describe("detail and receipt", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("image/jpeg");
     expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("content-disposition")).toBe("inline");
+    expect(res.headers.get("content-security-policy")).toContain("sandbox");
     expect(await res.text()).toBe("IMGDATA");
     expect((await call("GET", `/admin/api/orders/${no}/receipt`)).status).toBe(401);
     const noReceipt = await mk();
     expect((await call("GET", `/admin/api/orders/${noReceipt}/receipt`, owner)).status).toBe(404);
+  });
+});
+
+describe("receipt content-type hardening", () => {
+  it.each(["text/html", "image/svg+xml", "", "application/pdf"])("serves stored type %j as a sandboxed download", async (ct) => {
+    await env.PHOTOS.put("receipts/evil", "<script>1</script>", ct ? { httpMetadata: { contentType: ct } } : undefined);
+    const no = await mk({ receipt: "receipts/evil" });
+    const res = await call("GET", `/admin/api/orders/${no}/receipt`, owner);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("application/octet-stream");
+    expect(res.headers.get("content-disposition")).toBe("attachment");
+    expect(res.headers.get("content-security-policy")).toBe("default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
+    await res.arrayBuffer();
   });
 });
 
