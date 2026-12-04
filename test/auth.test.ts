@@ -5,6 +5,8 @@ import { canChangePrice, canSeeStore, hashPassword, requireUser, sha256Hex, veri
 import type { Env } from "../src/env";
 // @ts-expect-error plain .mjs shared with the CLI script
 import { hashPassword as scriptHash } from "../scripts/password-hash.mjs";
+// @ts-expect-error plain .mjs shared with the CLI script
+import { ownerSql } from "../scripts/owner-sql.mjs";
 
 const PW = "correct-horse-1";
 let hashed: string;
@@ -46,6 +48,21 @@ describe("password hashing", () => {
   });
   it("hash from scripts/create-owner hashing verifies", async () => {
     expect(await verifyPassword("owner-pass-123", await scriptHash("owner-pass-123"))).toBe(true);
+  });
+});
+
+describe("create-owner SQL", () => {
+  it("escapes quotes, normalises email, embeds a verifiable hash", async () => {
+    const sql: string = await ownerSql({ email: "  O'Neil@X.dz ", name: "Jean d'Arc", password: "owner-pass-123" });
+    const m = /^INSERT INTO users \(email, name, pass_hash, role, store_id, active\) VALUES \('((?:[^']|'')*)', '((?:[^']|'')*)', '([^']*)', 'owner', NULL, 1\);$/.exec(sql);
+    expect(m).not.toBeNull();
+    expect(m![1].replace(/''/g, "'")).toBe("o'neil@x.dz");
+    expect(m![2].replace(/''/g, "'")).toBe("Jean d'Arc");
+    expect(await verifyPassword("owner-pass-123", m![3])).toBe(true);
+    // and it is executable SQL
+    await env.DB.exec("DELETE FROM users");
+    await env.DB.prepare(sql).run();
+    expect((await env.DB.prepare("SELECT email FROM users").first<{ email: string }>())!.email).toBe("o'neil@x.dz");
   });
 });
 
@@ -115,6 +132,13 @@ describe("login rate limit", () => {
     await env.DB.prepare("UPDATE login_attempts SET at = at - 16*60*1000").run();
     expect((await login("o@x.dz", PW)).status).toBe(200);
     expect((await env.DB.prepare("SELECT COUNT(*) c FROM login_attempts").first<{ c: number }>())!.c).toBe(0);
+  });
+  it("a concurrent burst of bad logins gets at most 5 x 401", async () => {
+    await mkUser("o@x.dz", "owner");
+    const rs = await Promise.all(Array.from({ length: 10 }, () => login("o@x.dz", "bad")));
+    const codes = rs.map((r) => r.status);
+    expect(codes.filter((x) => x === 401).length).toBeLessThanOrEqual(5);
+    expect(codes.filter((x) => x === 429).length).toBeGreaterThanOrEqual(5);
   });
   it("also limits unknown emails and does not affect other emails", async () => {
     await mkUser("o@x.dz", "owner");

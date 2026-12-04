@@ -14,9 +14,11 @@ adminAuth.post("/admin/api/login", async (c) => {
   if (!email || !password || email.length > 200 || password.length > 500) return c.json({ error: "invalid credentials" }, 401);
 
   const db = c.env.DB;
-  const fails = await db.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE email = ? AND at > ?")
-    .bind(email, Date.now() - WINDOW_MS).first<{ n: number }>();
-  if ((fails?.n ?? 0) >= MAX_FAILS) return c.json({ error: "too many attempts, try again later" }, 429);
+  // Atomically claim an attempt slot before the (slow) password check, so bursts cannot slip past the limit.
+  const slot = await db.prepare(
+    "INSERT INTO login_attempts (email, at) SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM login_attempts WHERE email = ?1 AND at > ?3) < ?4 RETURNING id",
+  ).bind(email, Date.now(), Date.now() - WINDOW_MS, MAX_FAILS).first<{ id: number }>();
+  if (!slot) return c.json({ error: "too many attempts, try again later" }, 429);
 
   const user = await db.prepare("SELECT id, pass_hash, active FROM users WHERE email = ?").bind(email)
     .first<{ id: number; pass_hash: string; active: number }>();
@@ -24,7 +26,6 @@ adminAuth.post("/admin/api/login", async (c) => {
   // Always run one PBKDF2 verify, even for unknown emails.
   const ok = await verifyPassword(password, user ? user.pass_hash : await dummyHash);
   if (!user || !user.active || !ok) {
-    await db.prepare("INSERT INTO login_attempts (email, at) VALUES (?, ?)").bind(email, Date.now()).run();
     return c.json({ error: "invalid credentials" }, 401);
   }
   await db.prepare("DELETE FROM login_attempts WHERE email = ?").bind(email).run();
