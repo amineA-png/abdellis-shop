@@ -1,6 +1,8 @@
 // Checkout + order page check (Playwright, 390x844, French) against a running `npx wrangler dev --local`.
 // Usage: node scripts/check-checkout.mjs http://localhost:8799 [shotsDir]
-// Needs: product 26 published, ccp + baridimob enabled in settings, mamlakat-asaka selling online. It resets stock of 26/white/38,39 itself.
+// Needs: product 26 published, ccp + baridimob enabled in settings, mamlakat-asaka selling online. It resets stock of 26/white/38,39 itself,
+// clears the local order_attempts table (the 20-orders-per-IP-per-hour limit would otherwise trip on repeated runs from localhost)
+// and uses a fresh random phone number per run (at most 3 open orders per phone).
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 const require = createRequire(import.meta.url);
@@ -13,6 +15,11 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failed+
 const shot = async (page, n) => { if (shots) await page.screenshot({ path: `${shots}/${n}.png`, fullPage: true }); };
 const setStock = (white38) => execSync(
   `npx wrangler d1 execute abdellis --local --command "UPDATE stock SET qty=${white38} WHERE store_id='mamlakat-asaka' AND variant_id IN (SELECT id FROM variants WHERE product_id=26 AND color='white' AND size=38)"`, { stdio: "ignore" });
+const d1 = (sql) => execSync(`npx wrangler d1 execute abdellis --local --command "${sql}"`, { stdio: "ignore" });
+const rnd6 = () => String(Math.floor(Math.random() * 1e6)).padStart(6, "0");
+const P0 = "0559" + rnd6(); // this run's main phone; each other order gets its own
+const fmt = (p) => p.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4");
+const intl = (p) => "+213 " + p.slice(1, 4) + " " + p.slice(4, 6) + " " + p.slice(6, 8) + " " + p.slice(8);
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 
 const browser = await chromium.launch();
@@ -23,10 +30,10 @@ await ctx.route("https://wa.me/**", (r) => { opened.push(r.request().url()); r.f
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
-page.on("console", (m) => { if (m.type() === "error" && !/fonts\.|google\.com\/maps|status of (4(09|04|29)|500)/.test(m.text() + (m.location().url || ""))) errors.push("console: " + m.text()); });
+page.on("console", (m) => { if (m.type() === "error" && !/fonts\.|google\.com\/maps|status of (4(00|09|04|29)|500)/.test(m.text() + (m.location().url || ""))) errors.push("console: " + m.text()); });
 
 const fillBag = (q) => page.evaluate((q) => localStorage.setItem("abdellis-bag", JSON.stringify([{ id: 26, c: "white", s: 38, q }])), q);
-async function fillForm({ method = "home", pay = "cod", name = "Amine Test", phone = "0559 86 07 05" } = {}) {
+async function fillForm({ method = "home", pay = "cod", name = "Amine Test", phone = fmt("0661" + rnd6()) } = {}) {
   await page.waitForSelector("#coForm");
   await page.fill("#name", name); await page.fill("#phone", phone);
   await page.fill("#wil", "Alger"); await page.click('#wlist [data-w="16"]');
@@ -36,8 +43,9 @@ async function fillForm({ method = "home", pay = "cod", name = "Amine Test", pho
   await page.check(`input[name=pay][value=${pay}]`, { force: true });
   await page.check("#terms");
 }
-const phoneInUrl = () => /559|0559|phone|[?&]p=/.test(page.url());
+const phoneInUrl = () => page.url().includes(P0.slice(4)) || /phone|[?&]p=/.test(page.url());
 
+d1("DELETE FROM order_attempts");
 // ---- layout of the cards
 setStock(6);
 await page.goto(base + "/checkout.html");
@@ -59,7 +67,7 @@ await shot(page, "t11-checkout-fr");
 
 // ---- COD
 await page.evaluate(() => localStorage.removeItem("abdellis-co"));
-await page.reload(); await fillForm();
+await page.reload(); await fillForm({ phone: fmt(P0) });
 await page.click("#coPlace");
 await page.waitForURL(/order\.html\?n=AB-/);
 await page.waitForSelector(".or h1");
@@ -82,7 +90,7 @@ const no = codUrl.split("n=")[1];
 await page.fill("#orn", no); await page.fill("#orp", "0661 00 00 00"); await page.click("#orForm button");
 await page.waitForSelector("#orForm .co-err");
 ok(/introuvable/.test(await page.textContent("#orForm .co-err")), "lookup: wrong phone gives 'introuvable'");
-await page.fill("#orn", no); await page.fill("#orp", "+213 559 86 07 05"); await page.click("#orForm button");
+await page.fill("#orn", no); await page.fill("#orp", intl(P0)); await page.click("#orForm button");
 await page.waitForSelector(".or h1:not(:has(form))");
 ok((await page.textContent(".or h1")).trim() === "Nouvelle" && !phoneInUrl(), "lookup: right phone shows the order, URL without phone");
 
@@ -128,6 +136,9 @@ const waNo = page.url().split("n=")[1];
 await popup;
 await page.waitForTimeout(500);
 ok(opened.some((u) => u.startsWith("https://wa.me/213772997527?text=") && decodeURIComponent(u).includes(waNo)), "WhatsApp: wa.me/213772997527 opened with the order number " + waNo);
+const waText = decodeURIComponent((opened.find((u) => decodeURIComponent(u).includes(waNo)) || "").split("?text=")[1] || "");
+const trackLine = waText.split("\n").filter((l) => l.includes("order.html"));
+ok(trackLine.length === 1 && trackLine[0].endsWith("https://abdellis.com/order.html?n=" + waNo), "WhatsApp message ends with the order page link (number only): " + trackLine.join(" | "));
 await page.waitForSelector(".or h1");
 ok(await page.locator("#orWa").count() === 1, "WhatsApp: order page offers the WhatsApp button (popup-blocker fallback)");
 ok(/Retrait/.test(await page.textContent(".or-meta")), "WhatsApp/pickup: delivery shows Retrait");
@@ -142,6 +153,45 @@ await page.click("#coWa");
 await page.waitForSelector("#coErr:not(:empty)");
 ok(/Impossible/.test(await page.textContent("#coErr")) && opened.length === 0, "failed order: error shown, WhatsApp not opened");
 await page.unroute("**/api/orders");
+
+// ---- at most 3 open orders per phone: the 4th is refused, with the shop's phones and WhatsApp
+setStock(6);
+const P1 = "0770" + rnd6();
+const placed = await page.evaluate(async (ph) => {
+  const out = [];
+  for (let i = 0; i < 3; i++) {
+    const r = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
+      items: [{ productId: 26, color: "white", size: 38, qty: 1 }], name: "Limite Test", phone: ph, wilaya: 16, commune: "Bab Ezzouar",
+      address: "12 rue des Oliviers", delivery: "home", payment: "cod", lang: "fr" }) });
+    out.push(r.status);
+  }
+  return out;
+}, P1);
+ok(placed.join() === "201,201,201", "three open orders for one phone are accepted (" + placed + ")");
+await page.goto(base + "/checkout.html"); await fillBag(1); await page.reload();
+await fillForm({ phone: fmt(P1) });
+await page.click("#coPlace");
+await page.waitForSelector("#coErr:not(:empty)");
+const many = await page.textContent("#coErr");
+ok(/trop de commandes récentes/.test(many) && /Appelez-nous/.test(many), "4th open order: too-many message: " + many.replace(/\s+/g, " ").slice(0, 140));
+ok((await page.locator('#coErr a[href="tel:0772997527"]').count()) === 1 && (await page.locator('#coErr a[href^="https://wa.me/213772997527"]').count()) === 1, "too-many message links the shop phone and WhatsApp");
+ok(/\/checkout/.test(page.url()) && (await page.evaluate(() => JSON.parse(localStorage.getItem("abdellis-bag") || "[]").length)) === 1, "too-many: stays on checkout, bag kept");
+await shot(page, "fix-too-many-fr");
+
+// ---- a payment method switched off after the page loaded: refused, card removed, back to COD
+await page.goto(base + "/checkout.html"); await fillBag(1); await page.reload();
+await fillForm({ pay: "ccp" });
+d1("UPDATE settings SET value = json_set(value, '$.enabled', json('false')) WHERE key = 'ccp'");
+try {
+  await page.click("#coPlace");
+  await page.waitForSelector("#coErr:not(:empty)");
+  ok(/plus disponible/.test(await page.textContent("#coErr")), "disabled CCP: 'plus disponible' message");
+  ok((await page.locator("input[name=pay][value=ccp]").count()) === 0 && (await page.isChecked("input[name=pay][value=cod]")), "disabled CCP: card removed, COD selected");
+  ok(await page.isChecked("#terms"), "disabled CCP: terms box stays ticked");
+  await shot(page, "fix-pay-off-fr");
+} finally {
+  d1("UPDATE settings SET value = json_set(value, '$.enabled', json('true')) WHERE key = 'ccp'");
+}
 
 // ---- sold-out race: bag has 2, someone else takes all but one
 setStock(2);
