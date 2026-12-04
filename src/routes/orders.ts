@@ -3,7 +3,8 @@ import { z } from "zod";
 import type { Env } from "../env";
 import { isMobile, toE164 } from "../lib/phone";
 import { deliveryFee } from "../lib/money";
-import { notifyNewOrder } from "../lib/telegram";
+import { notifyNewOrder, notifyReceipt } from "../lib/telegram";
+import { ipBucket } from "../lib/ip";
 
 export const orders = new Hono<{ Bindings: Env }>();
 
@@ -17,11 +18,11 @@ const Item = z.object({
 const Body = z
   .object({
     items: z.array(Item).min(1).max(20),
-    name: z.string().trim().min(3),
+    name: z.string().trim().min(3).max(80),
     phone: z.string().refine(isMobile),
     wilaya: z.number().int().min(1).max(69),
-    commune: z.string().trim().min(2),
-    address: z.string().trim().optional(),
+    commune: z.string().trim().min(2).max(80),
+    address: z.string().trim().max(300).optional(),
     delivery: z.enum(["home", "desk", "pickup"]),
     pickupStore: z.string().optional(),
     payment: z.enum(["cod", "ccp", "baridimob", "whatsapp"]),
@@ -35,6 +36,17 @@ const Body = z
   });
 
 const invalid = (fields: string[]) => Response.json({ error: "invalid", fields: [...new Set(fields)] }, { status: 400 });
+const paymentUnavailable = () => Response.json({ error: "payment_unavailable" }, { status: 400 });
+const tooManyOrders = () => Response.json({ error: "too_many_orders" }, { status: 429, headers: { "cache-control": "no-store" } });
+
+/** A payment method's settings row (JSON) says it is switched on. Missing or unreadable = off. */
+function payEnabled(value: string | null): boolean {
+  try {
+    return value != null && JSON.parse(value)?.enabled === true;
+  } catch {
+    return false;
+  }
+}
 
 export type Line = { variantId: number; productId: number; color: string; size: number; qty: number; price: number; name: string };
 
@@ -44,12 +56,32 @@ function newNumber(now: Date) {
   return `AB-${pad(now.getUTCFullYear() % 100, 2)}${pad(now.getUTCMonth() + 1, 2)}${pad(now.getUTCDate(), 2)}-${pad(rnd, 4)}`;
 }
 
-export type OrderRow = { number: string; status: string; source: string; b: z.infer<typeof Body>; subtotal: number; fee: number; total: number; ts: string };
+export type OrderRow = {
+  number: string; status: string; source: string; b: z.infer<typeof Body>; subtotal: number; fee: number; total: number; ts: string;
+  ip: string; // rate-limit bucket, see ipBucket()
+};
 
-/** Atomically reserve stock and insert the order in ONE D1 batch (a single transaction). */
-export async function reserve(db: D1Database, store: string, lines: Line[], o: OrderRow): Promise<"ok" | "out_of_stock" | "collision"> {
-  const { number, status, source, b, subtotal, fee, total, ts } = o;
+// Abuse limits: 20 orders per hour per IP bucket, 3 open (new / awaiting payment) orders per phone. The numbers live in
+// the CHECK constraints of order_attempts (migrations/0007_order_attempts.sql).
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Atomically check the abuse limits, reserve stock and insert the order in ONE D1 batch (a single transaction).
+ * The first statement records the order in order_attempts together with the counts it sees (orders from this IP
+ * bucket in the past hour; open orders for this phone); a CHECK on those counts aborts the whole batch, so a refused
+ * or failed order leaves no trace and uses up no slot.
+ */
+export async function reserve(db: D1Database, store: string, lines: Line[], o: OrderRow): Promise<"ok" | "out_of_stock" | "collision" | "too_many"> {
+  const { number, status, source, b, subtotal, fee, total, ts, ip } = o;
+  const now = Date.parse(ts);
   const stmts = [
+    db
+      .prepare(
+        `INSERT INTO order_attempts (ip, at, ip_n, phone_n) VALUES (?1, ?2,
+           (SELECT COUNT(*) FROM order_attempts WHERE ip = ?1 AND at > ?3),
+           (SELECT COUNT(*) FROM orders WHERE phone = ?4 AND status IN ('new','awaiting_payment')))`,
+      )
+      .bind(ip, now, now - HOUR_MS, toE164(b.phone)),
     ...lines.map((l) => db.prepare("UPDATE stock SET qty = qty - ? WHERE variant_id = ? AND store_id = ?").bind(l.qty, l.variantId, store)),
     db
       .prepare(
@@ -75,6 +107,7 @@ export async function reserve(db: D1Database, store: string, lines: Line[], o: O
     return "ok";
   } catch (e: any) {
     const msg = String(e?.message ?? e) + String(e?.cause?.message ?? "");
+    if (msg.includes("ip_limit") || msg.includes("phone_limit")) return "too_many";
     if (msg.includes("orders.number")) return "collision";
     if (msg.includes("CHECK constraint failed")) return "out_of_stock";
     throw e;
@@ -90,18 +123,31 @@ orders.post("/api/orders", async (c) => {
   const b = parsed.data;
   const source = b.payment === "whatsapp" ? "whatsapp" : b.source;
 
-  if (!(await db.prepare("SELECT 1 FROM wilayas WHERE code = ?").bind(b.wilaya).first())) return invalid(["wilaya"]);
+  // One statement: the wilaya must exist and, for CCP / BaridiMob, the method must be enabled in the settings.
+  const pre = await db
+    .prepare("SELECT (SELECT 1 FROM wilayas WHERE code = ?1) AS wilaya, (SELECT value FROM settings WHERE key = ?2) AS pay")
+    .bind(b.wilaya, b.payment)
+    .first<{ wilaya: number | null; pay: string | null }>();
+  if (!pre?.wilaya) return invalid(["wilaya"]);
+  if ((b.payment === "ccp" || b.payment === "baridimob") && !payEnabled(pre.pay)) return paymentUnavailable();
 
-  // Resolve lines from the database (price and name never come from the client); merge duplicates.
-  const merged = new Map<number, Line>();
-  for (const it of b.items) {
-    const r = await db
+  // Resolve every line in one statement (price and name never come from the client); merge duplicates.
+  const found = (
+    await db
       .prepare(
-        `SELECT v.id, p.price, p.name_ar, p.name_fr, p.name_en FROM variants v JOIN products p ON p.id = v.product_id
-         WHERE v.product_id = ? AND v.color = ? AND v.size = ? AND v.hidden = 0 AND p.status = 'published'`,
+        `SELECT CAST(j.key AS INTEGER) AS i, v.id, p.price, p.name_ar, p.name_fr, p.name_en
+           FROM json_each(?1) j
+           JOIN variants v ON v.product_id = j.value ->> '$.productId' AND v.color = j.value ->> '$.color'
+                          AND v.size = j.value ->> '$.size' AND v.hidden = 0
+           JOIN products p ON p.id = v.product_id AND p.status = 'published'`,
       )
-      .bind(it.productId, it.color, it.size)
-      .first<{ id: number; price: number; name_ar: string; name_fr: string; name_en: string }>();
+      .bind(JSON.stringify(b.items.map((it) => ({ productId: it.productId, color: it.color, size: it.size }))))
+      .all<{ i: number; id: number; price: number; name_ar: string; name_fr: string; name_en: string }>()
+  ).results;
+  const byIndex = new Map(found.map((r) => [r.i, r]));
+  const merged = new Map<number, Line>();
+  for (const [i, it] of b.items.entries()) {
+    const r = byIndex.get(i);
     if (!r) return invalid(["items"]);
     const prev = merged.get(r.id);
     if (prev) prev.qty += it.qty;
@@ -159,11 +205,14 @@ orders.post("/api/orders", async (c) => {
   const status = b.payment === "ccp" || b.payment === "baridimob" ? "awaiting_payment" : "new";
   const now = new Date();
   const ts = now.toISOString();
+  const ip = ipBucket(c.req.header("cf-connecting-ip"));
 
   for (let attempt = 0; attempt < 8; attempt++) {
     const number = newNumber(now);
-    const r = await reserve(db, store, lines, { number, status, source, b, subtotal, fee, total, ts });
+    const r = await reserve(db, store, lines, { number, status, source, b, subtotal, fee, total, ts, ip });
+    if (r === "too_many") return tooManyOrders();
     if (r === "ok") {
+      if (Math.random() < 0.02) c.executionCtx.waitUntil(db.prepare("DELETE FROM order_attempts WHERE at < ?").bind(now.getTime() - HOUR_MS).run());
       c.executionCtx.waitUntil(
         notifyNewOrder(c.env, {
           number, total, name: b.name, phone: toE164(b.phone), wilaya: b.wilaya, payment: b.payment, delivery: b.delivery,
@@ -187,7 +236,7 @@ const MAX_RECEIPT = 5 * 1024 * 1024;
 
 /** One atomic conditional INSERT claims a slot (same pattern as the admin login limiter). false = over the limit. */
 async function claimLookupSlot(c: { env: Env; req: { header(n: string): string | undefined } }): Promise<boolean> {
-  const ip = c.req.header("cf-connecting-ip") || "unknown";
+  const ip = ipBucket(c.req.header("cf-connecting-ip"));
   const now = Date.now();
   const slot = await c.env.DB.prepare(
     "INSERT INTO lookup_attempts (ip, at) SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM lookup_attempts WHERE ip = ?1 AND at > ?3) < ?4 RETURNING id",
@@ -199,12 +248,12 @@ async function claimLookupSlot(c: { env: Env; req: { header(n: string): string |
 const notFound = () => Response.json({ error: "not_found" }, { status: 404, headers: { "cache-control": "no-store" } });
 const tooMany = () => Response.json({ error: "too_many_requests" }, { status: 429, headers: { "cache-control": "no-store" } });
 
-type PublicOrder = { id: number; number: string; status: string; payment: string; delivery: string; wilaya: number; total: number; created_at: string; pickup_store: string | null; lang: string; receipt_key: string | null };
+type PublicOrder = { id: number; number: string; status: string; payment: string; delivery: string; wilaya: number; total: number; created_at: string; pickup_store: string | null; lang: string; receipt_key: string | null; name: string; phone: string };
 
 async function findOrder(db: D1Database, number: string, phone: string): Promise<PublicOrder | null> {
   if (!isMobile(phone)) return null;
   return db
-    .prepare("SELECT id, number, status, payment, delivery, wilaya, total, created_at, pickup_store, lang, receipt_key FROM orders WHERE number = ? AND phone = ?")
+    .prepare("SELECT id, number, status, payment, delivery, wilaya, total, created_at, pickup_store, lang, receipt_key, name, phone FROM orders WHERE number = ? AND phone = ?")
     .bind(number, toE164(phone))
     .first<PublicOrder>();
 }
@@ -281,5 +330,8 @@ orders.post("/api/orders/:number/receipt", async (c) => {
     return Response.json({ error: "not_awaiting_payment" }, { status: 409 });
   }
   if (old?.receipt_key && old.receipt_key !== key) await c.env.PHOTOS.delete(old.receipt_key);
+  c.executionCtx.waitUntil(
+    notifyReceipt(c.env, { number: o.number, name: o.name, phone: o.phone, payment: o.payment, total: o.total, replaced: !!old?.receipt_key }),
+  );
   return new Response(null, { status: 204 });
 });

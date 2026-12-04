@@ -40,15 +40,15 @@ export async function buildMessage(env: Env, o: AlertOrder): Promise<string> {
   return msg.length > 4000 ? msg.slice(0, 4000) : msg;
 }
 
-/** Fire-and-forget alert to the staff Telegram group. Never throws. */
-export async function notifyNewOrder(env: Env, order: AlertOrder): Promise<void> {
+/** Sends `build()`'s text to the staff Telegram group. Never throws; does nothing without a token or chat id. */
+async function send(env: Env, build: () => Promise<string> | string): Promise<void> {
   try {
     const token = env.TELEGRAM_TOKEN;
     if (!token) return;
     const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'telegram'").first<{ value: string }>();
     const chatId = String(JSON.parse(row?.value ?? "{}").chatId ?? "").trim();
     if (!chatId) return;
-    const text = await buildMessage(env, order);
+    const text = await build();
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 5000);
     try {
@@ -66,4 +66,27 @@ export async function notifyNewOrder(env: Env, order: AlertOrder): Promise<void>
     // Never log the error object: a fetch error message could contain the bot URL (and token).
     console.error("telegram alert error", e instanceof Error ? e.name : "unknown");
   }
+}
+
+/** Fire-and-forget alert to the staff Telegram group. Never throws. */
+export async function notifyNewOrder(env: Env, order: AlertOrder): Promise<void> {
+  await send(env, () => buildMessage(env, order));
+}
+
+export type ReceiptAlert = { number: string; name: string; phone: string; payment: string; total: number; replaced: boolean };
+
+/** Plain-text receipt alert, French like the new-order alert. */
+export function buildReceiptMessage(r: ReceiptAlert): string {
+  return [
+    `🧾 ${r.replaced ? "Nouveau reçu (remplace le précédent)" : "Reçu de paiement envoyé"} ${r.number}`,
+    `${r.name} · ${phone10(r.phone)}`,
+    `Paiement : ${PAY[r.payment] ?? r.payment} · Total : ${da(r.total)}`,
+    "À vérifier sur le compte avant de confirmer.",
+    `${CONFIG_STATIC.siteUrl}/admin/#/orders/${r.number}`,
+  ].join("\n").slice(0, 4000);
+}
+
+/** Fire-and-forget alert when a customer uploads a CCP / BaridiMob receipt. Never throws. */
+export async function notifyReceipt(env: Env, r: ReceiptAlert): Promise<void> {
+  await send(env, () => buildReceiptMessage(r));
 }

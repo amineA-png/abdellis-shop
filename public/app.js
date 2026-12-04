@@ -315,6 +315,8 @@
       co_bm: "BaridiMob transfer", co_bm_p: "Pay from the BaridiMob app, then upload the receipt photo on your order page.",
       co_edah: "Edahabia / CIB", co_edah_p: "Pay online with your bank card.", co_card: "International bank card", co_card_p: "Visa / Mastercard.", co_soon: "Coming soon",
       co_wa: "Order via WhatsApp", co_wa_pay: "To arrange on WhatsApp", co_sending: "Sending…", co_fail: "We could not save your order. Please try again.",
+      co_many: "We can't take this order online right now: too many recent orders from this phone number or this connection. Call us at {p} or write to us on {w} and we will take it for you.",
+      co_payoff: "This payment method is no longer available. Please choose another one.",
       co_so_h: "Some items are no longer available", co_left: "{n} left", co_left0: "sold out", co_bag_upd: "Your bag was updated.",
       or_title: "My order", or_lookup: "Track my order", or_lookup_p: "Enter your order number and the phone number you used.", or_num: "Order number", or_phone: "Phone number", or_find: "View my order",
       or_nf: "Order not found. Check the number and the phone.", or_many: "Too many attempts. Try again in a few minutes.", or_err: "Something went wrong. Please try again.", or_loading: "Loading…",
@@ -330,6 +332,8 @@
       co_bm: "تحويل بريدي موب", co_bm_p: "ادفع من تطبيق بريدي موب ثم ارفع صورة الوصل في صفحة طلبك.",
       co_edah: "الذهبية / CIB", co_edah_p: "ادفع عبر الإنترنت ببطاقتك البنكية.", co_card: "بطاقة بنكية دولية", co_card_p: "Visa / Mastercard.", co_soon: "قريبًا",
       co_wa: "اطلب عبر واتساب", co_wa_pay: "نتفق عليه عبر واتساب", co_sending: "جارٍ الإرسال…", co_fail: "تعذّر تسجيل طلبك. حاول مرة أخرى.",
+      co_many: "لا يمكننا تسجيل هذا الطلب عبر الموقع حالياً: طلبات كثيرة مؤخراً من هذا الرقم أو من هذا الاتصال. اتصل بنا على {p} أو راسلنا عبر {w} وسنسجّله لك.",
+      co_payoff: "طريقة الدفع هذه لم تعد متاحة. يرجى اختيار طريقة أخرى.",
       co_so_h: "بعض المنتجات لم تعد متوفرة", co_left: "بقي {n}", co_left0: "نفد", co_bag_upd: "تم تحديث سلتك.",
       or_title: "طلبي", or_lookup: "تتبّع طلبي", or_lookup_p: "أدخل رقم الطلب ورقم الهاتف الذي استعملته.", or_num: "رقم الطلب", or_phone: "رقم الهاتف", or_find: "عرض طلبي",
       or_nf: "الطلب غير موجود. تحقق من الرقم والهاتف.", or_many: "محاولات كثيرة. أعد المحاولة بعد بضع دقائق.", or_err: "حدث خطأ. حاول مرة أخرى.", or_loading: "جارٍ التحميل…",
@@ -345,6 +349,8 @@
       co_bm: "Virement BaridiMob", co_bm_p: "Payez depuis l'appli BaridiMob puis envoyez la photo du reçu sur la page de votre commande.",
       co_edah: "Edahabia / CIB", co_edah_p: "Payez en ligne avec votre carte bancaire.", co_card: "Carte bancaire internationale", co_card_p: "Visa / Mastercard.", co_soon: "Bientôt",
       co_wa: "Commander via WhatsApp", co_wa_pay: "À convenir sur WhatsApp", co_sending: "Envoi…", co_fail: "Impossible d'enregistrer votre commande. Réessayez.",
+      co_many: "Nous ne pouvons pas enregistrer cette commande en ligne pour le moment : trop de commandes récentes depuis ce numéro ou cette connexion. Appelez-nous au {p} ou écrivez-nous sur {w}, nous la prendrons pour vous.",
+      co_payoff: "Ce mode de paiement n'est plus disponible. Choisissez-en un autre.",
       co_so_h: "Certains articles ne sont plus disponibles", co_left: "il en reste {n}", co_left0: "épuisé", co_bag_upd: "Votre panier a été mis à jour.",
       or_title: "Ma commande", or_lookup: "Suivre ma commande", or_lookup_p: "Saisissez le numéro de commande et le téléphone utilisé.", or_num: "Numéro de commande", or_phone: "Téléphone", or_find: "Voir ma commande",
       or_nf: "Commande introuvable. Vérifiez le numéro et le téléphone.", or_many: "Trop de tentatives. Réessayez dans quelques minutes.", or_err: "Une erreur est survenue. Réessayez.", or_loading: "Chargement…",
@@ -1213,12 +1219,12 @@
       "<h1>" + t("co_title") + "</h1>" +
       '<div class="co-grid"><form id="coForm" novalidate>' +
       '<section class="co-sec"><h2><span class="n">1</span>' + t("co_contact") + '</h2><div class="fgrid">' +
-      fld("name", t("co_name"), '<input class="field" id="name" autocomplete="name" value="' + esc(CO.name) + '">') +
+      fld("name", t("co_name"), '<input class="field" id="name" autocomplete="name" maxlength="80" value="' + esc(CO.name) + '">') +
       fld("phone", t("co_phone"), '<input class="field" id="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="0550 12 34 56" value="' + esc(CO.phone) + '">', t("co_phone_hint")) +
       "</div></section>" +
       '<section class="co-sec"><h2><span class="n">2</span>' + t("co_ship") + '</h2><div class="fgrid">' +
       fld("wil", t("co_wilaya"), wcombo) +
-      fld("commune", t("co_commune"), '<input class="field" id="commune" value="' + esc(CO.commune) + '">') +
+      fld("commune", t("co_commune"), '<input class="field" id="commune" maxlength="80" value="' + esc(CO.commune) + '">') +
       '</div><div class="rcs">' +
       radioCard("method", "home", t("co_home"), t("co_home_p"), '<span id="feeHome"></span>', CO.method === "home", false, ICON.truck) +
       radioCard("method", "desk", t("co_desk"), t("co_desk_p"), '<span id="feeDesk"></span>', CO.method === "desk", false, ICON.box) +
@@ -1226,7 +1232,7 @@
       "</div>" +
       (PSTORES.length ? '<div class="rcs pick" id="pickList" role="radiogroup" aria-label="' + t("co_pickup_store") + '"' + (CO.method === "pickup" ? "" : " hidden") + ">" +
         PSTORES.map(function (x) { return radioCard("store", x.id, esc(L(x.name)), esc(L(x.address)), "", CO.store === x.id, false, ""); }).join("") + "</div>" : "") +
-      fld("addr", t("co_addr"), '<input class="field" id="addr" autocomplete="street-address" placeholder="' + t("co_addr_ph") + '" value="' + esc(CO.addr) + '">') +
+      fld("addr", t("co_addr"), '<input class="field" id="addr" autocomplete="street-address" maxlength="300" placeholder="' + t("co_addr_ph") + '" value="' + esc(CO.addr) + '">') +
       "</section>" +
       '<section class="co-sec"><h2><span class="n">3</span>' + t("co_pay") + '</h2><div class="rcs">' +
       radioCard("pay", "cod", t("co_cod"), t("co_cod_p"), "", CO.pay === "cod", false, ICON.cash) +
@@ -1235,7 +1241,7 @@
       radioCard("pay", "edahabia", t("co_edah"), t("co_edah_p"), '<span class="pill">' + t("co_soon") + "</span>", false, true, ICON.card) +
       radioCard("pay", "card", t("co_card"), t("co_card_p"), '<span class="pill">' + t("co_soon") + "</span>", false, true, ICON.card) +
       "</div>" +
-      fld("note", t("co_note"), '<textarea class="field" id="note" rows="2">' + esc(CO.note) + "</textarea>") +
+      fld("note", t("co_note"), '<textarea class="field" id="note" rows="2" maxlength="500">' + esc(CO.note) + "</textarea>") +
       "</section>" +
       '<label class="fld terms" id="f_terms"><input type="checkbox" id="terms"><span>' + t("co_terms") + "</span></label>" +
       '<p class="co-err" id="coErr" role="alert"></p>' +
@@ -1344,6 +1350,12 @@
     bagSave();
     return "<b>" + t("co_so_h") + "</b><ul>" + out.join("") + "</ul>" + t("co_bag_upd");
   }
+  /* 429: the order limits (per connection / per phone) were hit; point to the shop's phones and WhatsApp */
+  function coManyHtml() {
+    var tel = (C.phones || []).map(function (p) { return '<a class="tel" dir="ltr" href="tel:' + esc(p.replace(/\s/g, "")) + '">' + esc(p) + "</a>"; }).join(" / ");
+    var w = '<a href="' + esc(wa("")) + '" target="_blank" rel="noopener">WhatsApp</a>';
+    return esc(t("co_many")).replace("{p}", tel || "—").replace("{w}", w);
+  }
   function coShowErr(html, isHtml) {
     var e = $("#coErr");
     if (!e) { var r = $("#co"); if (!r) return; e = document.createElement("p"); e.id = "coErr"; e.className = "co-err"; e.setAttribute("role", "alert"); r.insertBefore(e, r.firstChild); }
@@ -1399,6 +1411,14 @@
         checkout(); coShowErr(msgHtml, true);
         if (agreed && $("#terms")) $("#terms").checked = true;
         try { window.scrollTo(0, 0); } catch (e) {}
+        return;
+      }
+      if (res.status === 429 && res.j.error === "too_many_orders") { coShowErr(coManyHtml(), true); return; }
+      if (res.status === 400 && res.j.error === "payment_unavailable") {
+        if (body.payment === "ccp") CCP_ON = false;
+        if (body.payment === "baridimob") BM_ON = false;
+        if (!isWa) { var agreed2 = $("#terms") && $("#terms").checked; CO.pay = "cod"; coSave(); checkout(); if (agreed2 && $("#terms")) $("#terms").checked = true; }
+        coShowErr(t("co_payoff"));
         return;
       }
       if (res.status === 400 && res.j.fields) {

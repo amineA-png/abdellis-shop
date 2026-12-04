@@ -26,6 +26,7 @@ const upload = (no: string, phone: string, bytes: Uint8Array, type = "image/jpeg
 beforeEach(async () => {
   await env.DB.prepare("DELETE FROM orders").run();
   await env.DB.prepare("DELETE FROM lookup_attempts").run();
+  await env.DB.prepare("DELETE FROM order_attempts").run();
   await env.DB.prepare("UPDATE stock SET qty=0").run();
   await env.DB.prepare("UPDATE products SET status='published' WHERE id=26").run();
   await env.DB.prepare("UPDATE stock SET qty=50 WHERE variant_id=? AND store_id='mamlakat-asaka'").bind(await vid()).run();

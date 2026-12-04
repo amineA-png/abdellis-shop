@@ -21,6 +21,7 @@ const order = async (no: string) => env.DB.prepare("SELECT * FROM orders WHERE n
 
 beforeEach(async () => {
   await env.DB.prepare("DELETE FROM orders").run();
+  await env.DB.prepare("DELETE FROM order_attempts").run();
   await env.DB.prepare("UPDATE stock SET qty=0").run();
   await env.DB.prepare("UPDATE products SET status='published' WHERE id=26").run();
   await setStock(3);
@@ -91,6 +92,8 @@ describe("POST /api/orders", () => {
   });
 
   it("ccp/baridimob -> awaiting_payment; edahabia/card rejected", async () => {
+    await env.DB.prepare("UPDATE settings SET value=? WHERE key='ccp'").bind('{"enabled":true,"holder":"A","account":"1234567","key":"89","rip":"00799999123456789012"}').run();
+    await env.DB.prepare("INSERT OR REPLACE INTO settings (key,value) VALUES ('baridimob', ?)").bind('{"enabled":true,"rip":"00799999000111222333"}').run();
     const j: any = await (await post(body({ payment: "ccp" }))).json();
     expect(j.status).toBe("awaiting_payment");
     expect((await order(j.number)).status).toBe("awaiting_payment");
@@ -167,20 +170,21 @@ describe("reserve() batch failure path", () => {
     // black fits (decremented first in the batch), white wants 9 > 3 -> CHECK fails
     const lines = [await line("black", 2), await line("white", 9)];
     const b: any = { name: "Amine Test", phone: "0559860705", wilaya: 16, commune: "Bab", address: "12 rue", delivery: "home", payment: "cod", lang: "fr", note: "" };
-    const r = await reserve(env.DB, "mamlakat-asaka", lines, { number: "AB-261204-0001", status: "new", source: "web", b, subtotal: 1, fee: 0, total: 1, ts: new Date().toISOString() });
+    const r = await reserve(env.DB, "mamlakat-asaka", lines, { number: "AB-261204-0001", status: "new", source: "web", b, subtotal: 1, fee: 0, total: 1, ts: new Date().toISOString(), ip: "192.0.2.1" });
     expect(r).toBe("out_of_stock");
     expect(await qty("black", 38)).toBe(5);
     expect(await qty()).toBe(3);
-    for (const t of ["orders", "order_items", "order_events"])
+    for (const t of ["orders", "order_items", "order_events", "order_attempts"])
       expect((await env.DB.prepare(`SELECT COUNT(*) c FROM ${t}`).first<any>()).c).toBe(0);
   });
 
   it("returns collision on a duplicate order number and rolls back stock", async () => {
     const line = { variantId: await vid(), productId: 26, color: "white", size: 38, qty: 1, price: 5900, name: "Nuage" };
     const b: any = { name: "Amine Test", phone: "0559860705", wilaya: 16, commune: "Bab", address: "12 rue", delivery: "home", payment: "cod", lang: "fr", note: "" };
-    const o = { number: "AB-261204-0002", status: "new", source: "web", b, subtotal: 1, fee: 0, total: 1, ts: new Date().toISOString() };
+    const o = { number: "AB-261204-0002", status: "new", source: "web", b, subtotal: 1, fee: 0, total: 1, ts: new Date().toISOString(), ip: "192.0.2.1" };
     expect(await reserve(env.DB, "mamlakat-asaka", [line], o)).toBe("ok");
     expect(await reserve(env.DB, "mamlakat-asaka", [line], o)).toBe("collision");
     expect(await qty()).toBe(2);
+    expect((await env.DB.prepare("SELECT COUNT(*) c FROM order_attempts").first<any>()).c).toBe(1);
   });
 });

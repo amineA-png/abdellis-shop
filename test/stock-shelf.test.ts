@@ -35,6 +35,7 @@ const reservedOf = async () =>
 
 beforeEach(async () => {
   await env.DB.prepare("DELETE FROM orders").run();
+  await env.DB.prepare("DELETE FROM order_attempts").run();
   await env.DB.prepare("UPDATE products SET status = 'published' WHERE id = 26").run();
   await env.DB.prepare("UPDATE stock SET qty = 0").run();
   await setQty(5);

@@ -1,6 +1,6 @@
 import { SELF, env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { notifyNewOrder } from "../src/lib/telegram";
+import { notifyNewOrder, notifyReceipt } from "../src/lib/telegram";
 
 // Outbound fetch is mocked with vi.spyOn(globalThis, "fetch"); it also intercepts calls made by the Worker under SELF.fetch.
 const TG = "https://api.telegram.org/bottest-token/sendMessage";
@@ -93,6 +93,7 @@ describe("POST /api/orders alert", () => {
   const post = (b: any) => SELF.fetch("https://shop.test/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
   beforeEach(async () => {
     await env.DB.prepare("DELETE FROM orders").run();
+    await env.DB.prepare("DELETE FROM order_attempts").run();
     await env.DB.prepare("UPDATE products SET status='published' WHERE id=26").run();
     await env.DB.prepare("UPDATE stock SET qty=3 WHERE store_id='mamlakat-asaka' AND variant_id IN (SELECT id FROM variants WHERE product_id=26 AND color='white' AND size=38)").run();
   });
@@ -118,5 +119,62 @@ describe("POST /api/orders alert", () => {
     expect((await post(vidBody({ name: "x" }))).status).toBe(400);
     await new Promise((r) => setTimeout(r, 50));
     expect(tgCalls()).toHaveLength(0);
+  });
+});
+
+describe("receipt alert", () => {
+  const rc = { number: "AB-261204-4321", name: "Amine <b>Test</b>", phone: "+213559860705", payment: "ccp", total: 6500, replaced: false };
+
+  it("sends a plain-text French message with the order link", async () => {
+    await notifyReceipt(env, rc);
+    const b = JSON.parse((tgCalls()[0][1] as RequestInit).body as string);
+    expect(b.parse_mode).toBeUndefined();
+    expect(b.text).toContain("Reçu de paiement envoyé AB-261204-4321");
+    expect(b.text).toContain("Amine <b>Test</b> · 0559 86 07 05");
+    expect(b.text).toContain("Paiement : CCP · Total : 6 500 DA");
+    expect(b.text).toContain("https://abdellis.com/admin/#/orders/AB-261204-4321");
+    await notifyReceipt(env, { ...rc, payment: "baridimob", replaced: true });
+    const b2 = JSON.parse((tgCalls()[1][1] as RequestInit).body as string);
+    expect(b2.text).toContain("Nouveau reçu (remplace le précédent) AB-261204-4321");
+    expect(b2.text).toContain("Paiement : BaridiMob");
+  });
+
+  it("never throws, and stays silent without a token or chat id", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    spy.mockRejectedValue(new Error("down"));
+    await expect(notifyReceipt(env, rc)).resolves.toBeUndefined();
+    spy.mockClear();
+    await notifyReceipt({ ...env, TELEGRAM_TOKEN: undefined }, rc);
+    await setChat("");
+    await notifyReceipt(env, rc);
+    expect(tgCalls()).toHaveLength(0);
+  });
+
+  it("fires after a successful receipt upload only", async () => {
+    await env.DB.prepare("DELETE FROM orders").run();
+    await env.DB.prepare("DELETE FROM order_attempts").run();
+    await env.DB.prepare("DELETE FROM lookup_attempts").run();
+    await env.DB.prepare("UPDATE products SET status='published' WHERE id=26").run();
+    await env.DB.prepare("UPDATE stock SET qty=3 WHERE store_id='mamlakat-asaka' AND variant_id IN (SELECT id FROM variants WHERE product_id=26 AND color='white' AND size=38)").run();
+    await env.DB.prepare("UPDATE settings SET value=? WHERE key='ccp'").bind('{"enabled":true,"holder":"A","account":"1234567","key":"89","rip":"00799999123456789012"}').run();
+    const res = await SELF.fetch("https://shop.test/api/orders", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ items: [{ productId: 26, color: "white", size: 38, qty: 1 }], name: "Amine Test", phone: "0559860705", wilaya: 16,
+        commune: "Bab Ezzouar", address: "12 rue des Oliviers", delivery: "home", payment: "ccp", lang: "fr" }),
+    });
+    expect(res.status).toBe(201);
+    const no = ((await res.json()) as any).number;
+    await vi.waitFor(() => expect(tgCalls()).toHaveLength(1)); // the new-order alert
+    const up = (bytes: number[]) => {
+      const fd = new FormData();
+      fd.append("file", new File([new Uint8Array(bytes)], "r.jpg", { type: "image/jpeg" }));
+      return SELF.fetch(`https://shop.test/api/orders/${no}/receipt?phone=0559860705`, { method: "POST", body: fd });
+    };
+    expect((await up([1, 2, 3])).status).toBe(415); // not a JPEG: no alert
+    expect((await up([0xff, 0xd8, 0xff, 0xe0, 1, 2])).status).toBe(204);
+    await vi.waitFor(() => expect(tgCalls()).toHaveLength(2));
+    const text = JSON.parse((tgCalls()[1][1] as RequestInit).body as string).text;
+    expect(text).toContain(`Reçu de paiement envoyé ${no}`);
+    expect(text).toContain("Amine Test · 0559 86 07 05");
   });
 });

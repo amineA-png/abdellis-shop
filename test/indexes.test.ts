@@ -12,7 +12,7 @@ const A = "mamlakat-asaka";
 const plan = async (sql: string, ...binds: unknown[]) =>
   (await env.DB.prepare("EXPLAIN QUERY PLAN " + sql).bind(...binds).all<{ detail: string }>()).results.map((r) => r.detail).join(" | ");
 /** A full scan of one of the big tables (alias or name), or a transient automatic index. */
-const BAD = /\bSCAN (orders|order_items|order_events|photos|o|i|oi|e)\b(?! USING (COVERING )?INDEX)|AUTOMATIC/;
+const BAD = /\bSCAN (orders|order_items|order_events|order_attempts|photos|o|i|oi|e)\b(?! USING (COVERING )?INDEX)|AUTOMATIC/;
 
 beforeAll(async () => {
   await env.DB.prepare("DELETE FROM orders").run();
@@ -108,6 +108,13 @@ describe("other hot paths are index lookups", () => {
        ON CONFLICT(variant_id, store_id) DO UPDATE SET qty = excluded.qty`, [A, '[{"sku":"26-white-38","qty":1}]']],
     ["import SKU match (case-insensitive)",
       "SELECT j.value AS sku FROM json_each(?) j LEFT JOIN variants v ON lower(v.sku) = lower(j.value) AND v.hidden = 0 WHERE v.id IS NULL", ['["26-white-38"]']],
+    ["order abuse limits (IP bucket, open orders per phone)",
+      `SELECT (SELECT COUNT(*) FROM order_attempts WHERE ip = ?1 AND at > ?2),
+              (SELECT COUNT(*) FROM orders WHERE phone = ?3 AND status IN ('new','awaiting_payment'))`, ["192.0.2.1", 0, "+213559860705"]],
+    ["order line lookup (json_each)",
+      `SELECT CAST(j.key AS INTEGER) AS i, v.id, p.price FROM json_each(?1) j
+         JOIN variants v ON v.product_id = j.value ->> '$.productId' AND v.color = j.value ->> '$.color' AND v.size = j.value ->> '$.size' AND v.hidden = 0
+         JOIN products p ON p.id = v.product_id AND p.status = 'published'`, ['[{"productId":26,"color":"white","size":38}]']],
     ["admin stock grid (one product)",
       `SELECT v.sku FROM variants v JOIN products p ON p.id = v.product_id LEFT JOIN stock st ON st.variant_id = v.id AND st.store_id = ?1
         WHERE v.hidden = 0 AND v.product_id = ?2 ORDER BY v.product_id, v.color, v.size`, [A, 26]],
