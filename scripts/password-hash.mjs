@@ -1,6 +1,7 @@
-// The one password-hash format: pbkdf2$100000$<salt b64>$<hash b64> (PBKDF2-SHA256).
+// The one password-hash format: pbkdf2$<iterations>$<salt b64>$<hash b64> (PBKDF2-SHA256).
 // Pure WebCrypto so it runs in Node (create-owner.mjs) and is importable from tests.
-// Workers' WebCrypto caps PBKDF2 at 100000 iterations, so that is the exact value.
+// Keep equal to ITERATIONS in src/lib/auth.ts. Workers' WebCrypto caps PBKDF2 at 100000; the Worker verifies any stored
+// count from 1 to 100000, so lowering both (e.g. to 50000 after a 1102 CPU-limit error) never locks out existing users.
 export const PBKDF2_ITERATIONS = 100000;
 
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));

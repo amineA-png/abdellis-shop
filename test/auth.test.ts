@@ -1,6 +1,6 @@
 import { SELF, env } from "cloudflare:test";
 import { Hono } from "hono";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { canChangePrice, canSeeStore, hashPassword, requireUser, sha256Hex, verifyPassword, type AuthVars, type SessionUser } from "../src/lib/auth";
 import type { Env } from "../src/env";
 // @ts-expect-error plain .mjs shared with the CLI script
@@ -48,6 +48,31 @@ describe("password hashing", () => {
   });
   it("hash from scripts/create-owner hashing verifies", async () => {
     expect(await verifyPassword("owner-pass-123", await scriptHash("owner-pass-123"))).toBe(true);
+  });
+  it("verifies stored hashes of any count from 1 to 100000, whatever count new hashes use (1102 remedy)", async () => {
+    const b64 = (u: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(u)));
+    const at = async (n: number) => {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(PW), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: n }, key, 256);
+      return ["pbkdf2", String(n), b64(salt), b64(bits)].join("$");
+    };
+    for (const n of [50000, 100000, 1]) {
+      const h = await at(n);
+      expect(await verifyPassword(PW, h), String(n)).toBe(true);
+      expect(await verifyPassword("nope", h), String(n)).toBe(false);
+    }
+    // Above the Workers PBKDF2 cap: refused up front, without deriving anything.
+    const parts = (await at(100000)).split("$");
+    parts[1] = "100001";
+    const spy = vi.spyOn(crypto.subtle, "deriveBits");
+    try {
+      expect(await verifyPassword(PW, parts.join("$"))).toBe(false);
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
+    for (const bad of ["0", "-5", "1.5", "abc"]) expect(await verifyPassword(PW, ["pbkdf2", bad, "AAAA", "AAAA"].join("$"))).toBe(false);
   });
 });
 

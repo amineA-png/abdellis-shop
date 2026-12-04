@@ -10,8 +10,11 @@ export type AuthEnv = { Bindings: Env; Variables: AuthVars };
 
 export const COOKIE = "ab_session";
 export const SESSION_SECONDS = 30 * 24 * 3600;
-// Workers' WebCrypto caps PBKDF2 at 100 000 iterations.
-const ITERATIONS = 100000;
+// Iterations for NEW hashes. Workers' WebCrypto caps PBKDF2 at 100 000. If logins hit the CPU limit (error 1102), lower
+// this (and PBKDF2_ITERATIONS in scripts/password-hash.mjs): stored hashes keep verifying, each at its own count.
+export const ITERATIONS = 100000;
+/** Any stored hash from 1 to this many iterations verifies, independent of ITERATIONS. */
+export const MAX_ITERATIONS = 100000;
 
 const enc = new TextEncoder();
 const toB64 = (buf: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -38,7 +41,7 @@ export async function verifyPassword(pw: string, stored: string): Promise<boolea
   const parts = stored.split("$");
   if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
   const iterations = Number(parts[1]);
-  if (!Number.isInteger(iterations) || iterations < 1 || iterations > ITERATIONS) return false;
+  if (!Number.isInteger(iterations) || iterations < 1 || iterations > MAX_ITERATIONS) return false;
   try {
     const got = new Uint8Array(await derive(pw, fromB64(parts[2]), iterations));
     return timingSafeEqual(got, fromB64(parts[3]));
