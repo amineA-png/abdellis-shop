@@ -37,6 +37,7 @@ export const AR = {
   c_black: "أسود", c_white: "أبيض", c_brown: "بني", c_tan: "بيج", c_red: "أحمر", c_navy: "كحلي", c_grey: "رمادي", c_green: "أخضر",
   // stock
   stockTitle: "المخزون حسب المحل", saveStock: "حفظ المخزون", noVariants: "لا توجد ألوان أو مقاسات لهذا المنتج.",
+  shelfHelp: "اكتب عدد الأزواج الموجودة فعلاً على الرف. الأزواج المحجوزة لطلبات لم تُشحن بعد تُطرح تلقائياً.", shelfHint: "متاح على الموقع: {a} · محجوز: {r}",
   // import
   importTitle: "استيراد المخزون من ملف Excel / CSV", importHelp: "ملف فيه عمودان: الرمز (sku أو code أو barcode) والكمية (qty أو stock أو الكمية). السطر الأول عناوين الأعمدة.",
   chooseFile: "اختيار ملف", reading: "جارٍ قراءة الملف…", importNoHeader: "لم أجد عمودي الرمز والكمية في السطر الأول. الأسماء المقبولة: sku, code, référence, barcode و qty, quantité, stock, الكمية.",
@@ -86,6 +87,7 @@ export const FR = {
   descriptions: "Descriptions", status: "Statut", createProduct: "Créer le produit", publish: "Publier le produit",
   c_black: "Noir", c_white: "Blanc", c_brown: "Marron", c_tan: "Beige", c_red: "Rouge", c_navy: "Marine", c_grey: "Gris", c_green: "Vert",
   stockTitle: "Stock par magasin", saveStock: "Enregistrer le stock", noVariants: "Aucune couleur ni pointure pour ce produit.",
+  shelfHelp: "Saisissez le nombre de paires réellement en rayon. Les paires réservées par des commandes pas encore expédiées sont déduites automatiquement.", shelfHint: "en ligne : {a} · réservé : {r}",
   importTitle: "Importer le stock (Excel / CSV)", importHelp: "Fichier à deux colonnes : référence (sku, code, barcode) et quantité (qty, stock, quantité). La première ligne contient les titres.",
   chooseFile: "Choisir un fichier", reading: "Lecture du fichier…", importNoHeader: "Colonnes référence et quantité introuvables sur la première ligne. Noms acceptés : sku, code, référence, barcode et qty, quantité, stock, الكمية.",
   importEmpty: "Le fichier est vide.", importUnreadable: "Impossible de lire ce fichier.", preview: "Aperçu", qty: "Quantité", checking: "Vérification…",

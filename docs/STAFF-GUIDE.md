@@ -31,8 +31,9 @@
 ## 3. إدخال المخزون لكل محل
 
 1. تبويب **المخزون**، اختر **المحل** ثم المنتج.
-2. لكل لون ستجد خانة لكل مقاس؛ اكتب العدد الموجود فعلاً.
-3. اضغط **حفظ المخزون** (تُرسل الخانات التي غيّرتها فقط).
+2. لكل لون ستجد خانة لكل مقاس؛ **اكتب العدد الموجود فعلاً على الرف**. لا تطرح أي شيء بنفسك: النظام يطرح تلقائياً الأزواج المحجوزة لطلبات لم تُشحن بعد (جديد، بانتظار الدفع، مؤكد).
+3. تحت الخانة التي فيها حجز يظهر مثلاً «متاح على الموقع: 1 · محجوز: 1»: على الرف زوجان، واحد منهما محجوز لطلب.
+4. اضغط **حفظ المخزون** (تُرسل الخانات التي غيّرتها فقط).
 
 ![المخزون](img/ar-stock.png)
 
@@ -113,8 +114,9 @@ Important : si vous êtes « Photographe », le produit est **enregistré comme 
 ## 3. Saisir le stock par magasin
 
 1. Onglet **Stock**, choisissez le **magasin** puis le produit.
-2. Pour chaque couleur, une case par pointure : saisissez la quantité réellement en rayon.
-3. Touchez **Enregistrer le stock** (seules les cases modifiées sont envoyées).
+2. Pour chaque couleur, une case par pointure : **saisissez ce qui est réellement en rayon**. Ne soustrayez rien vous-même : le système déduit automatiquement les paires réservées par des commandes pas encore expédiées (nouvelle, attente paiement, confirmée).
+3. Sous une case avec réservation s'affiche par exemple « en ligne : 1 · réservé : 1 » : deux paires en rayon, dont une réservée pour une commande.
+4. Touchez **Enregistrer le stock** (seules les cases modifiées sont envoyées).
 
 ![Stock](img/fr-stock.png)
 

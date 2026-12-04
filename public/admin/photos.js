@@ -1,6 +1,6 @@
 // Product photos: camera + gallery pickers, in-browser resize (max 1600 px, JPEG 0.82), one-by-one upload, reorder, delete.
 import { api, patch, del } from "./api.js";
-import { t, errorText } from "./i18n.js";
+import { t, errorText, colorName } from "./i18n.js";
 import { esc, $, $$, confirmBox, toast, toastError, busy } from "./ui.js";
 
 const MAX_SIDE = 1600, QUALITY = 0.82;
@@ -41,7 +41,7 @@ export function mountPhotos(el, opts) {
         <label class="btn btn-red" tabindex="0">${esc(t("takePhoto"))}<input type="file" accept="image/*" capture="environment" multiple hidden data-pick></label>
         <label class="btn btn-ghost" tabindex="0">${esc(t("fromGallery"))}<input type="file" accept="image/*" multiple hidden data-pick></label>
       </div>
-      ${colors.length ? `<label class="field"><span>${esc(t("photoColor"))}</span><select data-color><option value="">${esc(t("anyColor"))}</option>${colors.map((c) => `<option value="${esc(c)}"${c === curColor ? " selected" : ""}>${esc(t("c_" + c) === "c_" + c ? c : t("c_" + c))}</option>`).join("")}</select></label>` : ""}
+      ${colors.length ? `<label class="field"><span>${esc(t("photoColor"))}</span><select data-color><option value="">${esc(t("anyColor"))}</option>${colors.map((c) => `<option value="${esc(c)}"${c === curColor ? " selected" : ""}>${esc(colorName(c))}</option>`).join("")}</select></label>` : ""}
       <div class="photo-list">
         ${photos.map((p, i) => `
           <div class="photo-row" data-id="${p.id}">

@@ -1,6 +1,6 @@
 // Products: list (photo, status, total stock) and editor (photos, names, price, colours, sizes, descriptions, stock grid).
 import { get, post, patch } from "./api.js";
-import { t } from "./i18n.js";
+import { t, colorName } from "./i18n.js";
 import { esc, $, $$, money, toast, toastError, busy, spinner, empty, errorBlock, loadStores, productName } from "./ui.js";
 import { mountPhotos } from "./photos.js";
 import { mountStockGrid } from "./stock.js";
@@ -11,7 +11,7 @@ const TYPES = ["sneaker", "boot", "loafer", "sandal", "clog"];
 const ORIGINS = ["local", "import"];
 const BRANDS = ["abdellis", "mamlakat-asaka"];
 const TAGS = ["", "new", "best"];
-const colorLabel = (c) => (t("c_" + c) === "c_" + c ? c : t("c_" + c));
+const colorLabel = (c) => colorName(c);
 const statusBadge = (s) => `<span class="badge ps-${esc(s)}">${esc(t("ps_" + s))}</span>`;
 
 export async function render(el, params, me) {
@@ -31,7 +31,7 @@ async function list(el, me) {
   async function stockTotals() {
     const sums = {};
     for (const s of await loadStores()) {
-      try { for (const r of (await get("/stock?store=" + encodeURIComponent(s.id))).rows) sums[r.productId] = (sums[r.productId] || 0) + r.qty; } catch (e) { /* hidden for this role */ }
+      try { for (const r of (await get("/stock?store=" + encodeURIComponent(s.id))).rows) sums[r.productId] = (sums[r.productId] || 0) + r.qty + (r.reserved || 0); } catch (e) { /* hidden for this role */ }
     }
     return sums;
   }

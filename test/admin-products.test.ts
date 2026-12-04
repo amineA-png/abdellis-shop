@@ -237,8 +237,8 @@ describe("stock", () => {
     const r = await get(owner, `?store=${A}&product=${id}`);
     const rows = ((await r.json()) as any).rows;
     expect(rows).toEqual([
-      { sku: `${id}-white-36`, productId: id, name: "Soulier Été", color: "white", size: 36, qty: 0 },
-      { sku: `${id}-white-37`, productId: id, name: "Soulier Été", color: "white", size: 37, qty: 0 },
+      { sku: `${id}-white-36`, productId: id, name: "Soulier Été", nameAr: "حذاء", color: "white", size: 36, qty: 0, reserved: 0 },
+      { sku: `${id}-white-37`, productId: id, name: "Soulier Été", nameAr: "حذاء", color: "white", size: 37, qty: 0, reserved: 0 },
     ]);
     expect((await get(mgrB, `?store=${A}&product=${id}`)).status).toBe(403);
     expect((await get(mgrA, `?store=${A}&product=${id}`)).status).toBe(200);

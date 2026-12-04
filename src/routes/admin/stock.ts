@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { upsertStockStmt, unknownSkus } from "../../lib/stock";
+import { RESERVED_SQL, upsertStockStmt, unknownSkus } from "../../lib/stock";
 import { canSeeStore, requireUser, type AuthEnv } from "../../lib/auth";
 
 export const adminStock = new Hono<AuthEnv>();
@@ -29,14 +29,19 @@ adminStock.get("/admin/api/stock", async (c) => {
 
   const rows = (
     await c.env.DB.prepare(
-      `SELECT v.sku, v.product_id, COALESCE(NULLIF(p.name_fr, ''), p.name_ar) AS name, v.color, v.size, COALESCE(st.qty, 0) AS qty
+      `SELECT v.sku, v.product_id, COALESCE(NULLIF(p.name_fr, ''), p.name_ar) AS name, p.name_ar, v.color, v.size, COALESCE(st.qty, 0) AS qty,
+              ${RESERVED_SQL("v.id", "?1")} AS reserved
          FROM variants v JOIN products p ON p.id = v.product_id
          LEFT JOIN stock st ON st.variant_id = v.id AND st.store_id = ?1
         WHERE v.hidden = 0 ${product === undefined ? "" : "AND v.product_id = ?2"}
         ORDER BY v.product_id, v.color, v.size`,
     ).bind(...(product === undefined ? [store] : [store, Number(product)])).all<any>()
   ).results;
-  return c.json({ storeId: store, rows: rows.map((r) => ({ sku: r.sku, productId: r.product_id, name: r.name, color: r.color, size: r.size, qty: r.qty })) });
+  // qty = available online; reserved = pairs of open orders still on the shelf. The grid shows and edits shelf = qty + reserved.
+  return c.json({
+    storeId: store,
+    rows: rows.map((r) => ({ sku: r.sku, productId: r.product_id, name: r.name, nameAr: r.name_ar, color: r.color, size: r.size, qty: r.qty, reserved: r.reserved })),
+  });
 });
 
 const putSchema = z.object({
@@ -57,6 +62,7 @@ adminStock.put("/admin/api/stock", async (c) => {
   const unknown = await unknownSkus(db, skus);
   if (unknown.length) return c.json({ error: "unknown_sku", skus: unknown }, 400);
 
+  // rows carry shelf counts; the statement stores shelf - open reservations (see lib/stock.ts).
   await upsertStockStmt(db, storeId, rows).run();
   return c.json({ ok: true, updated: rows.length });
 });

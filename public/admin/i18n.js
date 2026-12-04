@@ -20,6 +20,13 @@ export function tl(l, key, vars) {
 }
 export const t = (key, vars) => tl(lang, key, vars);
 
+/** Colour label: the translation of a known colour, else the free-text name staff typed with - and _ shown as spaces. */
+export function colorName(c, l = lang) {
+  const k = "c_" + c;
+  const s = DICT[l]?.[k] ?? DICT.fr[k];
+  return s ?? String(c ?? "").replace(/[-_]+/g, " ").trim();
+}
+
 const ALIAS = {
   "email already used": "emailUsed",
   "manager needs an existing storeId": "managerStore",

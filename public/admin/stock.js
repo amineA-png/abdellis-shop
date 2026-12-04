@@ -1,6 +1,6 @@
 // Stock: per-store grid (colour x size) with absolute quantities. mountStockGrid is also used by the product editor.
 import { get, put } from "./api.js";
-import { t } from "./i18n.js";
+import { t, colorName } from "./i18n.js";
 import { esc, $, $$, toast, toastError, busy, spinner, errorBlock, empty, loadStores, storeOptions, productName } from "./ui.js";
 
 /** Draws the store picker + grid for one product into el. */
@@ -19,9 +19,13 @@ export async function mountStockGrid(el, productId, me) {
       if (!r.rows.length) { body.innerHTML = empty(t("noVariants")); return; }
       const byColor = new Map();
       for (const x of r.rows) { if (!byColor.has(x.color)) byColor.set(x.color, []); byColor.get(x.color).push(x); }
-      body.innerHTML = [...byColor].map(([color, rows]) => `
-        <fieldset class="colorblock"><legend>${esc(t("c_" + color) === "c_" + color ? color : t("c_" + color))}</legend>
-          <div class="sizes">${rows.map((x) => `<label class="cell"><span>${esc(x.size)}</span><input type="number" inputmode="numeric" min="0" max="99999" step="1" value="${esc(x.qty)}" data-orig="${esc(x.qty)}" data-sku="${esc(x.sku)}" aria-label="${esc(color + " " + x.size)}"></label>`).join("")}</div>
+      // Staff edit the shelf count: available online (qty) + pairs held by open orders (reserved). The server subtracts them again.
+      body.innerHTML = `<p class="muted small">${esc(t("shelfHelp"))}</p>` + [...byColor].map(([color, rows]) => `
+        <fieldset class="colorblock"><legend>${esc(colorName(color))}</legend>
+          <div class="sizes">${rows.map((x) => {
+            const shelf = x.qty + (x.reserved || 0);
+            return `<label class="cell"><span>${esc(x.size)}</span><input type="number" inputmode="numeric" min="0" max="99999" step="1" value="${esc(shelf)}" data-orig="${esc(shelf)}" data-sku="${esc(x.sku)}" aria-label="${esc(colorName(color) + " " + x.size)}">${x.reserved ? `<small class="muted cell-hint">${esc(t("shelfHint", { a: x.qty, r: x.reserved }))}</small>` : ""}</label>`;
+          }).join("")}</div>
         </fieldset>`).join("") +
         `<button class="btn btn-red btn-block" id="gSave">${esc(t("saveStock"))}</button>`;
       $("#gSave", body).onclick = (e) => busy(e.currentTarget, async () => {
@@ -29,7 +33,7 @@ export async function mountStockGrid(el, productId, me) {
         for (const i of $$("input[data-sku]", body)) {
           const v = i.value.trim() === "" ? 0 : Number(i.value);
           if (!Number.isInteger(v) || v < 0 || v > 99999) { i.focus(); toast(t("err_invalid"), "err"); return; }
-          // Only changed cells: an untouched cell may have moved on the server (orders) since the grid loaded.
+          // Only changed cells (shelf numbers): the server derives the online quantity from the reservations at write time.
           if (v !== Number(i.dataset.orig)) rows.push({ sku: i.dataset.sku, qty: v });
         }
         if (!rows.length) { toast(t("saved")); return; }

@@ -1,6 +1,7 @@
 import { env } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
 import { listOrdersStmt } from "../src/routes/admin/orders";
+import { RESERVED_SQL } from "../src/lib/stock";
 
 // Regression guard for migrations/0006_indexes.sql: the hot paths must stay index lookups, never full scans,
 // without relying on SQLite's automatic indexes or ANALYZE statistics.
@@ -100,9 +101,11 @@ describe("other hot paths are index lookups", () => {
               (SELECT COUNT(*) FROM photos WHERE product_id = p.id) FROM products p ORDER BY p.id DESC`, []],
     ["product detail photos", "SELECT id, r2_key, color, sort FROM photos WHERE product_id = ? ORDER BY sort, id", [26]],
     ["/data.js photos", "SELECT product_id, r2_key, color FROM photos ORDER BY product_id, sort, id", []],
-    ["open-order reservation",
-      `SELECT (SELECT COALESCE(SUM(oi.qty), 0) FROM order_items oi JOIN orders o ON o.id = oi.order_id
-                WHERE oi.variant_id = v.id AND o.store_id = ?1 AND o.status IN ('new','awaiting_payment','confirmed')) FROM variants v WHERE v.id = ?2`, [A, 1]],
+    ["open-order reservation", `SELECT ${RESERVED_SQL("v.id", "?1")} FROM variants v WHERE v.id = ?2`, [A, 1]],
+    ["shelf-count write (reservation per row)",
+      `INSERT INTO stock (variant_id, store_id, qty) SELECT v.id, ?1, MAX(0, CAST(j.value ->> '$.qty' AS INTEGER) - ${RESERVED_SQL("v.id", "?1")})
+         FROM json_each(?2) j JOIN variants v ON lower(v.sku) = lower(j.value ->> '$.sku') AND v.hidden = 0 WHERE true
+       ON CONFLICT(variant_id, store_id) DO UPDATE SET qty = excluded.qty`, [A, '[{"sku":"26-white-38","qty":1}]']],
     ["import SKU match (case-insensitive)",
       "SELECT j.value AS sku FROM json_each(?) j LEFT JOIN variants v ON lower(v.sku) = lower(j.value) AND v.hidden = 0 WHERE v.id IS NULL", ['["26-white-38"]']],
     ["admin stock grid (one product)",
