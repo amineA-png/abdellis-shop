@@ -31,6 +31,10 @@ const ALIAS = {
   "email already used": "emailUsed",
   "manager needs an existing storeId": "managerStore",
   "you cannot deactivate or demote yourself": "selfDemote",
+  "invalid input": "invalid",
+  "not found": "not_found",
+  "invalid credentials": "unauthorized",
+  "too many attempts, try again later": "too_many_requests",
 };
 /** User-facing text for a failed API call (ApiError): machine code first, then HTTP status. */
 export function errorText(e) {
