@@ -168,3 +168,108 @@ orders.post("/api/orders", async (c) => {
   }
   return Response.json({ error: "server_error" }, { status: 500 });
 });
+
+// ---- Public order page: lookup + receipt upload (number + phone are the only credentials) ----
+
+const LOOKUP_WINDOW_MS = 10 * 60 * 1000;
+const LOOKUP_MAX = 30;
+const MAX_RECEIPT = 5 * 1024 * 1024;
+
+/** One atomic conditional INSERT claims a slot (same pattern as the admin login limiter). false = over the limit. */
+async function claimLookupSlot(c: { env: Env; req: { header(n: string): string | undefined } }): Promise<boolean> {
+  const ip = c.req.header("cf-connecting-ip") || "unknown";
+  const now = Date.now();
+  const slot = await c.env.DB.prepare(
+    "INSERT INTO lookup_attempts (ip, at) SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM lookup_attempts WHERE ip = ?1 AND at > ?3) < ?4 RETURNING id",
+  ).bind(ip, now, now - LOOKUP_WINDOW_MS, LOOKUP_MAX).first<{ id: number }>();
+  if (slot && Math.random() < 0.02) await c.env.DB.prepare("DELETE FROM lookup_attempts WHERE at < ?").bind(now - LOOKUP_WINDOW_MS).run();
+  return !!slot;
+}
+
+const notFound = () => Response.json({ error: "not_found" }, { status: 404, headers: { "cache-control": "no-store" } });
+const tooMany = () => Response.json({ error: "too_many_requests" }, { status: 429, headers: { "cache-control": "no-store" } });
+
+type PublicOrder = { id: number; number: string; status: string; payment: string; delivery: string; wilaya: number; total: number; created_at: string; pickup_store: string | null; lang: string; receipt_key: string | null };
+
+async function findOrder(db: D1Database, number: string, phone: string): Promise<PublicOrder | null> {
+  if (!isMobile(phone)) return null;
+  return db
+    .prepare("SELECT id, number, status, payment, delivery, wilaya, total, created_at, pickup_store, lang, receipt_key FROM orders WHERE number = ? AND phone = ?")
+    .bind(number, toE164(phone))
+    .first<PublicOrder>();
+}
+
+orders.get("/api/orders/:number", async (c) => {
+  if (!(await claimLookupSlot(c))) return tooMany();
+  const db = c.env.DB;
+  const o = await findOrder(db, c.req.param("number"), c.req.query("phone") ?? "");
+  if (!o) return notFound();
+  const items = (
+    await db.prepare("SELECT name, color, size, qty, unit_price FROM order_items WHERE order_id = ? ORDER BY rowid").bind(o.id).all<{ name: string; color: string; size: number; qty: number; unit_price: number }>()
+  ).results.map((i) => ({ name: i.name, color: i.color, size: i.size, qty: i.qty, unitPrice: i.unit_price }));
+  const out: Record<string, unknown> = {
+    number: o.number, status: o.status, items, total: o.total, payment: o.payment, delivery: o.delivery, wilaya: o.wilaya, createdAt: o.created_at,
+  };
+  if (o.delivery === "pickup" && o.pickup_store) {
+    const s = await db.prepare("SELECT name_ar, name_fr, name_en FROM stores WHERE id = ?").bind(o.pickup_store).first<{ name_ar: string; name_fr: string; name_en: string }>();
+    out.pickupStore = s ? (o.lang === "ar" ? s.name_ar : o.lang === "en" ? s.name_en : s.name_fr) || s.name_fr : o.pickup_store;
+  }
+  if (o.status === "awaiting_payment" && (o.payment === "ccp" || o.payment === "baridimob")) {
+    const row = await db.prepare("SELECT value FROM settings WHERE key = ?").bind(o.payment).first<{ value: string }>();
+    const v = row ? JSON.parse(row.value) : {};
+    if (o.payment === "ccp") out.ccp = { holder: v.holder ?? "", account: v.account ?? "", key: v.key ?? "", rip: v.rip ?? "" };
+    else out.baridimob = { rip: v.rip ?? "" };
+  }
+  return Response.json(out, { headers: { "cache-control": "no-store" } });
+});
+
+const startsWith = (b: Uint8Array, sig: number[], at = 0) => sig.every((x, i) => b[at + i] === x);
+const ascii = (b: Uint8Array, at: number, len: number) => String.fromCharCode(...b.slice(at, at + len));
+const HEIF_BRANDS = ["heic", "heix", "hevc", "heim", "heis", "mif1", "msf1"];
+
+/** Checks the declared type AND the magic bytes agree; returns the file extension or null. */
+function receiptExt(type: string, b: Uint8Array): string | null {
+  const t = type.toLowerCase().trim();
+  if (t === "image/jpeg") return startsWith(b, [0xff, 0xd8, 0xff]) ? "jpg" : null;
+  if (t === "image/png") return startsWith(b, [0x89, 0x50, 0x4e, 0x47]) ? "png" : null;
+  if (t === "image/webp") return b.length >= 12 && ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 4) === "WEBP" ? "webp" : null;
+  if (t === "image/heic" || t === "image/heif") {
+    if (b.length < 12 || ascii(b, 4, 4) !== "ftyp" || !HEIF_BRANDS.includes(ascii(b, 8, 4))) return null;
+    return t === "image/heic" ? "heic" : "heif";
+  }
+  return null;
+}
+
+orders.post("/api/orders/:number/receipt", async (c) => {
+  if (!(await claimLookupSlot(c))) return tooMany();
+  const db = c.env.DB;
+  const number = c.req.param("number");
+  const o = await findOrder(db, number, c.req.query("phone") ?? "");
+  if (!o) return notFound();
+  if (o.status !== "awaiting_payment") return Response.json({ error: "not_awaiting_payment" }, { status: 409 });
+
+  const len = Number(c.req.header("content-length") ?? 0);
+  if (len > MAX_RECEIPT + 64 * 1024) return Response.json({ error: "too_large" }, { status: 413 });
+  let file: unknown;
+  try { file = (await c.req.formData()).get("file"); } catch { return Response.json({ error: "invalid" }, { status: 400 }); }
+  if (!file || typeof file === "string") return Response.json({ error: "invalid" }, { status: 400 });
+  const f = file as File;
+  if (f.size > MAX_RECEIPT) return Response.json({ error: "too_large" }, { status: 413 });
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  const ext = receiptExt(f.type, bytes);
+  if (!ext) return Response.json({ error: "unsupported_type" }, { status: 415 });
+
+  const key = `receipts/${number}/${crypto.randomUUID()}.${ext}`;
+  await c.env.PHOTOS.put(key, bytes, { httpMetadata: { contentType: f.type.toLowerCase().trim() } });
+  const old = await db.prepare("SELECT receipt_key FROM orders WHERE id = ?").bind(o.id).first<{ receipt_key: string | null }>();
+  const upd = await db
+    .prepare("UPDATE orders SET receipt_key = ?, updated_at = ? WHERE id = ? AND status = 'awaiting_payment'")
+    .bind(key, new Date().toISOString(), o.id)
+    .run();
+  if (!upd.meta.changes) {
+    await c.env.PHOTOS.delete(key);
+    return Response.json({ error: "not_awaiting_payment" }, { status: 409 });
+  }
+  if (old?.receipt_key && old.receipt_key !== key) await c.env.PHOTOS.delete(old.receipt_key);
+  return new Response(null, { status: 204 });
+});

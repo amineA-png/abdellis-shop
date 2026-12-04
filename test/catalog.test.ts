@@ -26,7 +26,12 @@ describe("GET /data.js", () => {
   it("evaluates to the shape app.js reads", async () => {
     const d = await load();
     expect(d.wilayas.length).toBe(69);
-    expect(d.wilayas[0]).toEqual([1, "Adrar", "أدرار"]);
+    expect(d.wilayas[0].slice(0, 3)).toEqual([1, "Adrar", "أدرار"]);
+    for (const w of d.wilayas) { expect(w).toHaveLength(5); expect(Number.isInteger(w[3]) && Number.isInteger(w[4])).toBe(true); }
+    const row = await env.DB.prepare("SELECT fee_home, fee_desk FROM wilayas WHERE code = 1").first<any>();
+    expect(d.wilayas[0].slice(3)).toEqual([row.fee_home, row.fee_desk]);
+    expect(d.stores.length).toBeGreaterThan(0);
+    for (const s of d.stores) expect(s.sellsOnline).toBeTypeOf("boolean");
     expect(d.config.whatsapp).toBe("213772997527");
     expect(d.config.phones).toEqual(["0772 99 75 27", "0559 86 07 05"]);
     expect(d.config.sampleNotice).toBe(false);

@@ -308,6 +308,55 @@
   };
   ["en", "ar", "fr"].forEach(function (l) { for (var k in I2[l]) I[l][k] = I2[l][k]; });
 
+  var I3 = {
+    en: {
+      co_pickup: "Pick up in store", co_pickup_p: "Free, at one of our shops", co_pickup_store: "Pickup shop",
+      co_ccp: "CCP transfer", co_ccp_p: "Transfer the total, then upload the receipt photo on your order page. We ship as soon as it arrives.",
+      co_bm: "BaridiMob transfer", co_bm_p: "Pay from the BaridiMob app, then upload the receipt photo on your order page.",
+      co_edah: "Edahabia / CIB", co_edah_p: "Pay online with your bank card.", co_card: "International bank card", co_card_p: "Visa / Mastercard.", co_soon: "Coming soon",
+      co_wa: "Order via WhatsApp", co_wa_pay: "To arrange on WhatsApp", co_sending: "Sending…", co_fail: "We could not save your order. Please try again.",
+      co_so_h: "Some items are no longer available", co_left: "{n} left", co_left0: "sold out", co_bag_upd: "Your bag was updated.",
+      or_title: "My order", or_lookup: "Track my order", or_lookup_p: "Enter your order number and the phone number you used.", or_num: "Order number", or_phone: "Phone number", or_find: "View my order",
+      or_nf: "Order not found. Check the number and the phone.", or_many: "Too many attempts. Try again in a few minutes.", or_err: "Something went wrong. Please try again.", or_loading: "Loading…",
+      st_new: "New", st_awaiting_payment: "Awaiting payment", st_confirmed: "Confirmed", st_shipped: "Shipped", st_delivered: "Delivered", st_cancelled: "Cancelled", st_returned: "Returned",
+      or_items: "Items", or_total: "Total", or_deliv: "Delivery", or_pay: "Payment", or_store: "Pickup at {s}", or_pay_h: "Pay by transfer", or_pay_amt: "Amount to transfer: {total}",
+      or_bm_rip: "BaridiMob RIP", or_up_h: "Send your receipt", or_up_p: "Take a clear photo of the transfer receipt.", or_up_btn: "Choose a photo", or_up_sent: "Receipt sent", or_up_sent_p: "We will check it and confirm your order.", or_up_replace: "Replace the receipt",
+      or_up_type: "Unsupported file. Use a JPEG, PNG, WEBP or HEIC photo.", or_up_big: "Photo too large (5 MB max).", or_up_fail: "Upload failed. Please try again.", or_up_busy: "Sending…",
+      or_wa_h: "Confirm on WhatsApp", or_wa_p: "Send your order on WhatsApp so we can confirm it.", or_wa: "Open WhatsApp", or_other: "Look up another order", or_ccp_t: "CCP account", or_new_p: "We will call you to confirm your order."
+    },
+    ar: {
+      co_pickup: "الاستلام من المحل", co_pickup_p: "مجاني، من أحد محلاتنا", co_pickup_store: "محل الاستلام",
+      co_ccp: "تحويل CCP", co_ccp_p: "حوّل المبلغ الإجمالي ثم ارفع صورة الوصل في صفحة طلبك. نشحن طلبك فور استلامه.",
+      co_bm: "تحويل بريدي موب", co_bm_p: "ادفع من تطبيق بريدي موب ثم ارفع صورة الوصل في صفحة طلبك.",
+      co_edah: "الذهبية / CIB", co_edah_p: "ادفع عبر الإنترنت ببطاقتك البنكية.", co_card: "بطاقة بنكية دولية", co_card_p: "Visa / Mastercard.", co_soon: "قريبًا",
+      co_wa: "اطلب عبر واتساب", co_wa_pay: "نتفق عليه عبر واتساب", co_sending: "جارٍ الإرسال…", co_fail: "تعذّر تسجيل طلبك. حاول مرة أخرى.",
+      co_so_h: "بعض المنتجات لم تعد متوفرة", co_left: "بقي {n}", co_left0: "نفد", co_bag_upd: "تم تحديث سلتك.",
+      or_title: "طلبي", or_lookup: "تتبّع طلبي", or_lookup_p: "أدخل رقم الطلب ورقم الهاتف الذي استعملته.", or_num: "رقم الطلب", or_phone: "رقم الهاتف", or_find: "عرض طلبي",
+      or_nf: "الطلب غير موجود. تحقق من الرقم والهاتف.", or_many: "محاولات كثيرة. أعد المحاولة بعد بضع دقائق.", or_err: "حدث خطأ. حاول مرة أخرى.", or_loading: "جارٍ التحميل…",
+      st_new: "جديد", st_awaiting_payment: "في انتظار الدفع", st_confirmed: "مؤكَّد", st_shipped: "تم الشحن", st_delivered: "تم التسليم", st_cancelled: "ملغى", st_returned: "مُرجَع",
+      or_items: "المنتجات", or_total: "المجموع", or_deliv: "التوصيل", or_pay: "الدفع", or_store: "الاستلام من {s}", or_pay_h: "الدفع بالتحويل", or_pay_amt: "المبلغ المطلوب تحويله: {total}",
+      or_bm_rip: "RIP بريدي موب", or_up_h: "أرسل الوصل", or_up_p: "التقط صورة واضحة لوصل التحويل.", or_up_btn: "اختر صورة", or_up_sent: "تم إرسال الوصل", or_up_sent_p: "سنراجعه ونؤكد طلبك.", or_up_replace: "استبدال الوصل",
+      or_up_type: "ملف غير مدعوم. استعمل صورة JPEG أو PNG أو WEBP أو HEIC.", or_up_big: "الصورة كبيرة جدا (5 ميغابايت كحد أقصى).", or_up_fail: "فشل الرفع. حاول مرة أخرى.", or_up_busy: "جارٍ الإرسال…",
+      or_wa_h: "أكّد عبر واتساب", or_wa_p: "أرسل طلبك عبر واتساب لنؤكده.", or_wa: "افتح واتساب", or_other: "البحث عن طلب آخر", or_ccp_t: "حساب CCP", or_new_p: "سنتصل بك لتأكيد طلبك."
+    },
+    fr: {
+      co_pickup: "Retrait en magasin", co_pickup_p: "Gratuit, dans l'une de nos boutiques", co_pickup_store: "Boutique de retrait",
+      co_ccp: "Virement CCP", co_ccp_p: "Virez le total puis envoyez la photo du reçu sur la page de votre commande. Expédition dès réception.",
+      co_bm: "Virement BaridiMob", co_bm_p: "Payez depuis l'appli BaridiMob puis envoyez la photo du reçu sur la page de votre commande.",
+      co_edah: "Edahabia / CIB", co_edah_p: "Payez en ligne avec votre carte bancaire.", co_card: "Carte bancaire internationale", co_card_p: "Visa / Mastercard.", co_soon: "Bientôt",
+      co_wa: "Commander via WhatsApp", co_wa_pay: "À convenir sur WhatsApp", co_sending: "Envoi…", co_fail: "Impossible d'enregistrer votre commande. Réessayez.",
+      co_so_h: "Certains articles ne sont plus disponibles", co_left: "il en reste {n}", co_left0: "épuisé", co_bag_upd: "Votre panier a été mis à jour.",
+      or_title: "Ma commande", or_lookup: "Suivre ma commande", or_lookup_p: "Saisissez le numéro de commande et le téléphone utilisé.", or_num: "Numéro de commande", or_phone: "Téléphone", or_find: "Voir ma commande",
+      or_nf: "Commande introuvable. Vérifiez le numéro et le téléphone.", or_many: "Trop de tentatives. Réessayez dans quelques minutes.", or_err: "Une erreur est survenue. Réessayez.", or_loading: "Chargement…",
+      st_new: "Nouvelle", st_awaiting_payment: "En attente de paiement", st_confirmed: "Confirmée", st_shipped: "Expédiée", st_delivered: "Livrée", st_cancelled: "Annulée", st_returned: "Retournée",
+      or_items: "Articles", or_total: "Total", or_deliv: "Livraison", or_pay: "Paiement", or_store: "Retrait : {s}", or_pay_h: "Paiement par virement", or_pay_amt: "Montant à virer : {total}",
+      or_bm_rip: "RIP BaridiMob", or_up_h: "Envoyez votre reçu", or_up_p: "Prenez une photo nette du reçu de virement.", or_up_btn: "Choisir une photo", or_up_sent: "Reçu envoyé", or_up_sent_p: "Nous le vérifions et confirmons votre commande.", or_up_replace: "Remplacer le reçu",
+      or_up_type: "Fichier non accepté. Utilisez une photo JPEG, PNG, WEBP ou HEIC.", or_up_big: "Photo trop lourde (5 Mo maximum).", or_up_fail: "Échec de l'envoi. Réessayez.", or_up_busy: "Envoi…",
+      or_wa_h: "Confirmez sur WhatsApp", or_wa_p: "Envoyez votre commande sur WhatsApp pour que nous la confirmions.", or_wa: "Ouvrir WhatsApp", or_other: "Chercher une autre commande", or_ccp_t: "Compte CCP", or_new_p: "Nous vous appelons pour confirmer votre commande."
+    }
+  };
+  ["en", "ar", "fr"].forEach(function (l) { for (var k in I3[l]) I[l][k] = I3[l][k]; });
+
   function t(k, v) {
     var s = (I[lang] && I[lang][k]) || I.en[k] || k;
     var all = { home: money(DL.home), desk: money(DL.desk), free: money(DL.freeFrom), days: DL.exchangeDays };
@@ -525,7 +574,7 @@
     $$("[data-i]").forEach(function (e) { e.innerHTML = t(e.getAttribute("data-i")); });
     $$("[data-ph]").forEach(function (e) { e.setAttribute("placeholder", t(e.getAttribute("data-ph"))); });
     $$("[data-wa]").forEach(function (e) { e.setAttribute("href", wa(t(e.getAttribute("data-wa")))); });
-    var title = { home: "Abdellis", collection: lang === "ar" ? "المجموعة · عبدليس" : "Collection · Abdellis", stores: lang === "ar" ? "المحلات · عبدليس" : "Stores · Abdellis", brand: L(BRAND.name) + " · Abdellis", checkout: t("co_title") + " · Abdellis", legal: t("lg_title") + " · Abdellis", notfound: "404 · Abdellis" };
+    var title = { home: "Abdellis", collection: lang === "ar" ? "المجموعة · عبدليس" : "Collection · Abdellis", stores: lang === "ar" ? "المحلات · عبدليس" : "Stores · Abdellis", brand: L(BRAND.name) + " · Abdellis", checkout: t("co_title") + " · Abdellis", order: t("or_title") + " · Abdellis", legal: t("lg_title") + " · Abdellis", notfound: "404 · Abdellis" };
     document.title = title[$("#page").getAttribute("data-page")] || "Abdellis";
   }
 
@@ -1098,15 +1147,23 @@
   }
 
   /* ---------- Checkout: details → delivery → payment → WhatsApp confirmation ---------- */
-  var CK = "abdellis-co", CO = { name: "", phone: "", wil: 0, commune: "", addr: "", method: "home", pay: "cod", note: "" };
+  var CK = "abdellis-co", CO = { name: "", phone: "", wil: 0, commune: "", addr: "", method: "home", store: "", pay: "cod", note: "" };
   try { var savedCo = JSON.parse(localStorage.getItem(CK) || "null"); if (savedCo) for (var ck in CO) if (savedCo[ck] !== undefined) CO[ck] = savedCo[ck]; } catch (e) {}
   var PAY = C.payments || { cod: true, ccp: { enabled: false }, card: { enabled: false } };
-  if (CO.pay === "card" && !PAY.card.enabled) CO.pay = "cod";
-  if (CO.pay === "ccp" && !PAY.ccp.enabled) CO.pay = "cod";
-  function coSave() { try { localStorage.setItem(CK, JSON.stringify({ name: CO.name, phone: CO.phone, wil: CO.wil, commune: CO.commune, addr: CO.addr, method: CO.method, pay: CO.pay })); } catch (e) {} }
+  var BM_ON = !!(PAY.baridimob && PAY.baridimob.enabled);
+  var PSTORES = D.stores.filter(function (x) { return x.sellsOnline; });
+  if (CO.pay === "card" || CO.pay === "edahabia" || (CO.pay === "ccp" && !CCP_ON) || (CO.pay === "baridimob" && !BM_ON) || ["cod", "ccp", "baridimob"].indexOf(CO.pay) < 0) CO.pay = "cod";
+  if (CO.method === "pickup" && !PSTORES.length) CO.method = "home";
+  if (["home", "desk", "pickup"].indexOf(CO.method) < 0) CO.method = "home";
+  if (!PSTORES.some(function (x) { return x.id === CO.store; })) CO.store = PSTORES.length ? PSTORES[0].id : "";
+  function coSave() { try { localStorage.setItem(CK, JSON.stringify({ name: CO.name, phone: CO.phone, wil: CO.wil, commune: CO.commune, addr: CO.addr, method: CO.method, store: CO.store, pay: CO.pay })); } catch (e) {} }
+  function wilRow(code) { for (var i = 0; i < D.wilayas.length; i++) if (D.wilayas[i][0] === +code) return D.wilayas[i]; return null; }
   function fee(method, wil, sub) {
-    if (sub >= DL.freeFrom) return 0;
+    if (method === "pickup") return 0;
+    if (DL.freeFrom > 0 && sub >= DL.freeFrom) return 0;
     if (!wil) return null;
+    var w = wilRow(wil);
+    if (w && w[3] != null && w[4] != null) return method === "home" ? w[3] : w[4];
     var far = DL.far && DL.far.wilayas.indexOf(+wil) > -1;
     return far ? DL.far[method] : DL[method];
   }
@@ -1139,7 +1196,9 @@
     if (d) d.textContent = feeLabel(fee("desk", CO.wil, sub));
     var s = $("#coSum"); if (s) s.innerHTML = coSummary();
     var tot = sub + (fee(CO.method, CO.wil, sub) || 0), pb = $("#coPlaceAmt"); if (pb) pb.textContent = money(tot);
+    var fp = $("#feePick"); if (fp) fp.textContent = t("co_free");
     var a = $("#f_addr"); if (a) a.hidden = CO.method !== "home";
+    var pl = $("#pickList"); if (pl) pl.hidden = CO.method !== "pickup";
   }
   function checkout() {
     var root = $("#co"); if (!root) return;
@@ -1163,19 +1222,25 @@
       '</div><div class="rcs">' +
       radioCard("method", "home", t("co_home"), t("co_home_p"), '<span id="feeHome"></span>', CO.method === "home", false, ICON.truck) +
       radioCard("method", "desk", t("co_desk"), t("co_desk_p"), '<span id="feeDesk"></span>', CO.method === "desk", false, ICON.box) +
+      (PSTORES.length ? radioCard("method", "pickup", t("co_pickup"), t("co_pickup_p"), '<span id="feePick"></span>', CO.method === "pickup", false, ICON.pin || ICON.box) : "") +
       "</div>" +
+      (PSTORES.length ? '<div class="rcs pick" id="pickList" role="radiogroup" aria-label="' + t("co_pickup_store") + '"' + (CO.method === "pickup" ? "" : " hidden") + ">" +
+        PSTORES.map(function (x) { return radioCard("store", x.id, esc(L(x.name)), esc(L(x.address)), "", CO.store === x.id, false, ""); }).join("") + "</div>" : "") +
       fld("addr", t("co_addr"), '<input class="field" id="addr" autocomplete="street-address" placeholder="' + t("co_addr_ph") + '" value="' + esc(CO.addr) + '">') +
       "</section>" +
       '<section class="co-sec"><h2><span class="n">3</span>' + t("co_pay") + '</h2><div class="rcs">' +
       radioCard("pay", "cod", t("co_cod"), t("co_cod_p"), "", CO.pay === "cod", false, ICON.cash) +
-      (PAY.ccp && PAY.ccp.enabled ? radioCard("pay", "ccp", t("co_ccp"), t("co_ccp_p"), "", CO.pay === "ccp", false, ICON.post) : "") +
-      radioCard("pay", "card", t("co_card"), t("co_card_p"), PAY.card && PAY.card.enabled ? "" : '<span class="pill">' + t("co_soon") + "</span>", CO.pay === "card", !(PAY.card && PAY.card.enabled), ICON.card) +
+      (CCP_ON ? radioCard("pay", "ccp", t("co_ccp"), t("co_ccp_p"), "", CO.pay === "ccp", false, ICON.post) : "") +
+      (BM_ON ? radioCard("pay", "baridimob", t("co_bm"), t("co_bm_p"), "", CO.pay === "baridimob", false, ICON.post) : "") +
+      radioCard("pay", "edahabia", t("co_edah"), t("co_edah_p"), '<span class="pill">' + t("co_soon") + "</span>", false, true, ICON.card) +
+      radioCard("pay", "card", t("co_card"), t("co_card_p"), '<span class="pill">' + t("co_soon") + "</span>", false, true, ICON.card) +
       "</div>" +
       fld("note", t("co_note"), '<textarea class="field" id="note" rows="2">' + esc(CO.note) + "</textarea>") +
       "</section>" +
       '<label class="fld terms" id="f_terms"><input type="checkbox" id="terms"><span>' + t("co_terms") + "</span></label>" +
       '<p class="co-err" id="coErr" role="alert"></p>' +
-      '<button class="btn btn-red btn-block btn-lg" type="submit">' + ICON.lock + t("co_place") + ' · <span id="coPlaceAmt"></span></button>' +
+      '<button class="btn btn-red btn-block btn-lg" id="coPlace" type="submit">' + ICON.lock + t("co_place") + ' · <span id="coPlaceAmt"></span></button>' +
+      '<button class="btn btn-wa btn-block" id="coWa" type="button">' + ICON.wa + t("co_wa") + "</button>" +
       '<p class="co-secure">' + t("co_secure") + "</p>" +
       '</form><aside class="co-sum" id="coSum"></aside></div>';
     coFees();
@@ -1190,7 +1255,8 @@
     });
     f.addEventListener("change", function (e) { if (e.target.name) { CO[e.target.name] = e.target.value; coSave(); coFees(); } });
     wilBind();
-    f.addEventListener("submit", function (e) { e.preventDefault(); placeOrder(); });
+    f.addEventListener("submit", function (e) { e.preventDefault(); placeOrder("web"); });
+    $("#coWa").addEventListener("click", function () { placeOrder("whatsapp"); });
   }
   /* Searchable wilaya picker: type a number, a French or an Arabic name */
   function fold(s) { return String(s).toLowerCase().normalize ? String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019\-\s]/g, "") : String(s).toLowerCase(); }
@@ -1247,13 +1313,50 @@
     if (d.indexOf("+213") === 0) d = "0" + d.slice(4); else if (d.indexOf("00213") === 0) d = "0" + d.slice(5); else if (d.indexOf("213") === 0 && d.length === 12) d = "0" + d.slice(3);
     return d;
   }
-  function placeOrder() {
+  var ORDER_PH = "abdellis-op-", ORDER_LAST = "abdellis-last-order", ORDER_WA = "abdellis-order-wa";
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function coMsg(id, sub, f, total) {
+    var payName = CO.pay === "cod" ? t("co_cod") : t("co_wa_pay");
+    var lines = BAG.map(function (x) { var p = byId(x.id); return "• " + L(p.name) + " — " + t("c_" + x.c) + ", " + t("c_size") + " " + x.s + " × " + x.q + " = " + money(p.price * x.q); });
+    var st = null; PSTORES.forEach(function (x) { if (x.id === CO.store) st = x; });
+    return [t("m_hello", { id: id }), "", t("m_items") + ":"].concat(lines).concat([
+      "", t("bag_sub") + ": " + money(sub), t("co_fee") + ": " + (f ? money(f) : t("co_free")), t("co_total") + ": " + money(total), "",
+      t("co_name") + ": " + CO.name.trim(), t("co_phone") + ": " + normPhone(CO.phone), t("co_wilaya") + ": " + wilName(CO.wil), t("co_commune") + ": " + CO.commune.trim()
+    ]).concat(CO.method === "home" ? [t("co_addr") + ": " + CO.addr.trim()] : []).concat([
+      t("m_del") + ": " + (CO.method === "home" ? t("co_home") : CO.method === "pickup" ? t("co_pickup") + (st ? " (" + L(st.name) + ")" : "") : t("co_desk")), t("m_pay") + ": " + payName
+    ]).concat(CO.note.trim() ? [t("co_note") + ": " + CO.note.trim()] : []).join("\n");
+  }
+  function coBusy(on) {
+    ["coPlace", "coWa"].forEach(function (id) { var b = $("#" + id); if (b) b.disabled = on; });
+    var p = $("#coPlace"); if (p) p.setAttribute("aria-busy", on ? "true" : "false");
+  }
+  /* 409: say which items are gone and bring the bag in line with what is left */
+  function soldOut(items) {
+    var out = [];
+    (items || []).forEach(function (it) {
+      var p = byId(it.productId); if (!p) return;
+      if (p.stock && p.stock[it.color]) p.stock[it.color][String(it.size)] = it.available;
+      out.push("<li><b>" + esc(L(p.name)) + "</b> — " + t("c_" + it.color) + ", " + t("c_size") + " " + it.size + " : " + (it.available > 0 ? t("co_left", { n: it.available }) : t("co_left0")) + "</li>");
+      BAG.forEach(function (x) { if (x.id === it.productId && x.c === it.color && x.s === it.size) x.q = Math.min(x.q, it.available); });
+    });
+    BAG = BAG.filter(function (x) { return x.q > 0; });
+    bagSave();
+    return "<b>" + t("co_so_h") + "</b><ul>" + out.join("") + "</ul>" + t("co_bag_upd");
+  }
+  function coShowErr(html, isHtml) {
+    var e = $("#coErr");
+    if (!e) { var r = $("#co"); if (!r) return; e = document.createElement("p"); e.id = "coErr"; e.className = "co-err"; e.setAttribute("role", "alert"); r.insertBefore(e, r.firstChild); }
+    if (isHtml) e.innerHTML = html; else e.textContent = html;
+  }
+  function placeOrder(source) {
     var bad = [];
     if (CO.name.trim().length < 3) bad.push("name");
     if (!/^0[567]\d{8}$/.test(normPhone(CO.phone))) bad.push("phone");
     if (!CO.wil) bad.push("wil");
     if (CO.commune.trim().length < 2) bad.push("commune");
     if (CO.method === "home" && CO.addr.trim().length < 4) bad.push("addr");
+    if (CO.method === "pickup" && !CO.store) bad.push("store");
     if (!$("#terms").checked) bad.push("terms");
     $$(".fld").forEach(function (el) { el.classList.toggle("bad", bad.indexOf(el.id.slice(2)) > -1); });
     if (bad.length) {
@@ -1261,45 +1364,169 @@
       var first = $("#" + bad[0]); if (first) { first.focus(); try { first.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
       return;
     }
+    var isWa = source === "whatsapp";
     var sub = bagSub(), f = fee(CO.method, CO.wil, sub) || 0, total = sub + f;
-    var dt = new Date(), id = "AS-" + String(dt.getFullYear()).slice(2) + ("0" + (dt.getMonth() + 1)).slice(-2) + ("0" + dt.getDate()).slice(-2) + "-" + Math.floor(1000 + Math.random() * 9000);
-    var payName = { cod: t("co_cod"), ccp: t("co_ccp"), card: t("co_card") }[CO.pay];
-    var lines = BAG.map(function (x) { var p = byId(x.id); return "• " + L(p.name) + " — " + t("c_" + x.c) + ", " + t("c_size") + " " + x.s + " × " + x.q + " = " + money(p.price * x.q); });
-    var msg = [t("m_hello", { id: id }), "", t("m_items") + ":"].concat(lines).concat([
-      "", t("bag_sub") + ": " + money(sub), t("co_fee") + ": " + (f ? money(f) : t("co_free")), t("co_total") + ": " + money(total), "",
-      t("co_name") + ": " + CO.name.trim(), t("co_phone") + ": " + normPhone(CO.phone), t("co_wilaya") + ": " + wilName(CO.wil), t("co_commune") + ": " + CO.commune.trim()
-    ]).concat(CO.method === "home" ? [t("co_addr") + ": " + CO.addr.trim()] : []).concat([
-      t("m_del") + ": " + (CO.method === "home" ? t("co_home") : t("co_desk")), t("m_pay") + ": " + payName
-    ]).concat(CO.note.trim() ? [t("co_note") + ": " + CO.note.trim()] : []).join("\n");
-    // Save the order to the Google Sheet log (if configured), so no order is lost when WhatsApp isn't sent.
-    if (C.orderEndpoint) {
-      var order = {
-        id: id, date: dt.toISOString(), lang: lang, name: CO.name.trim(), phone: normPhone(CO.phone), wilaya: wilName(CO.wil),
-        commune: CO.commune.trim(), address: CO.method === "home" ? CO.addr.trim() : "", method: CO.method, payment: CO.pay,
-        items: BAG.map(function (x) { var p = byId(x.id); return { id: p.id, name: p.name.en, color: x.c, size: x.s, qty: x.q, price: p.price }; }),
-        subtotal: sub, fee: f, total: total, note: CO.note.trim()
-      };
-      try { fetch(C.orderEndpoint, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(order) }); } catch (e) {}
+    var body = {
+      items: BAG.map(function (x) { return { productId: +x.id, color: x.c, size: +x.s, qty: +x.q }; }),
+      name: CO.name.trim(), phone: normPhone(CO.phone), wilaya: +CO.wil, commune: CO.commune.trim(),
+      delivery: CO.method, payment: isWa ? "whatsapp" : CO.pay, lang: lang, source: isWa ? "whatsapp" : "web"
+    };
+    if (CO.method === "home") body.address = CO.addr.trim();
+    if (CO.method === "pickup") body.pickupStore = CO.store;
+    if (CO.note.trim()) body.note = CO.note.trim();
+    $("#coErr").textContent = "";
+    coBusy(true);
+    fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; });
+    }).then(function (res) {
+      if (res.status === 201) {
+        var no = res.j.number;
+        ssSet(ORDER_PH + no, normPhone(CO.phone));
+        try { localStorage.setItem(ORDER_LAST, no); } catch (e) {}
+        if (isWa) {
+          var url = wa(coMsg(no, sub, f, res.j.total));
+          ssSet(ORDER_WA, JSON.stringify({ n: no, u: url }));
+          try { window.open(url, "_blank", "noopener"); } catch (e) {}
+        }
+        BAG = []; bagSave();
+        location.href = "order.html?n=" + encodeURIComponent(no);
+        return;
+      }
+      coBusy(false);
+      if (res.status === 409 && res.j.error === "out_of_stock") {
+        var agreed = $("#terms") && $("#terms").checked;
+        var msgHtml = soldOut(res.j.items);
+        checkout(); coShowErr(msgHtml, true);
+        if (agreed && $("#terms")) $("#terms").checked = true;
+        try { window.scrollTo(0, 0); } catch (e) {}
+        return;
+      }
+      if (res.status === 400 && res.j.fields) {
+        var map = { name: "name", phone: "phone", wilaya: "wil", commune: "commune", address: "addr", pickupStore: "store" };
+        res.j.fields.forEach(function (k) { var w = $("#f_" + (map[k] || k)); if (w) w.classList.add("bad"); });
+      }
+      coShowErr(t("co_fail"));
+    }, function () { coBusy(false); coShowErr(t("co_fail")); });
+  }
+
+  /* ---------- Order page: status, payment details, receipt upload (number + phone are the key) ---------- */
+  var ORD = null, ORD_STATE = { sent: false, msg: "", busy: false }, MAX_UP = 5 * 1024 * 1024;
+  function orderUrlParams() { var q = {}; location.search.replace(/^\?/, "").split("&").forEach(function (kv) { if (!kv) return; var i = kv.indexOf("="); q[decodeURIComponent(kv.slice(0, i < 0 ? kv.length : i))] = i < 0 ? "" : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " ")); }); return q; }
+  function orderLoad(n, phone) {
+    return fetch("/api/orders/" + encodeURIComponent(n) + "?phone=" + encodeURIComponent(phone), { cache: "no-store" }).then(function (r) {
+      if (r.status === 200) return r.json().then(function (j) { ORD = j; ssSet(ORDER_PH + j.number, phone); try { history.replaceState(null, "", "order.html?n=" + encodeURIComponent(j.number)); } catch (e) {} return "ok"; });
+      return r.status === 429 ? "many" : r.status === 404 ? "nf" : "err";
+    }, function () { return "err"; });
+  }
+  function orderForm(n, msgKey) {
+    return '<h1>' + t("or_lookup") + "</h1><p class=\"lead\">" + t("or_lookup_p") + "</p>" +
+      '<form id="orForm" class="or-form" novalidate>' + (msgKey ? '<p class="co-err" role="alert">' + t(msgKey) + "</p>" : "") +
+      fld("orn", t("or_num"), '<input class="field" id="orn" dir="ltr" autocomplete="off" placeholder="AB-261204-1234" value="' + esc(n || "") + '">') +
+      fld("orp", t("or_phone"), '<input class="field" id="orp" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="0550 12 34 56">') +
+      '<button class="btn btn-dark btn-lg btn-block" type="submit">' + t("or_find") + "</button></form>";
+  }
+  function orderPayLabel(o) { return o.payment === "cod" ? t("co_cod") : o.payment === "ccp" ? t("co_ccp") : o.payment === "baridimob" ? t("co_bm") : t("co_wa_pay"); }
+  function orderDelivLabel(o) { return o.delivery === "home" ? t("co_home") : o.delivery === "desk" ? t("co_desk") : (o.pickupStore ? t("or_store", { s: esc(o.pickupStore) }) : t("co_pickup")); }
+  function orderPage() {
+    var root = $("#or"); if (!root) return;
+    if (!ORD) return;
+    var o = ORD, pay2 = o.payment === "ccp" || o.payment === "baridimob";
+    var steps = [pay2 ? "awaiting_payment" : "new", "confirmed", "shipped", "delivered"];
+    var final_ = o.status === "cancelled" || o.status === "returned";
+    var cur = steps.indexOf(o.status);
+    if (o.status === "new" || o.status === "awaiting_payment") cur = 0;
+    var tl = '<ol class="tl' + (final_ ? " tl-end" : "") + '" aria-label="' + t("or_title") + '">' + steps.map(function (k, i) {
+      var st = final_ ? "mute" : i < cur ? "done" : i === cur ? "now" : "todo";
+      return '<li class="' + st + '"' + (st === "now" ? ' aria-current="step"' : "") + "><i></i><span>" + t("st_" + k) + "</span></li>";
+    }).join("") + (final_ ? '<li class="bad now" aria-current="step"><i></i><span>' + t("st_" + o.status) + "</span></li>" : "") + "</ol>";
+    var lines = o.items.map(function (x) {
+      return '<li class="line"><div class="l-info"><b>' + esc(x.name) + '</b><span class="l-meta">' + t("c_" + x.color) + " · " + t("c_size") + " " + x.size + " × " + x.qty + '</span></div><span class="l-price">' + money(x.unitPrice * x.qty) + "</span></li>";
+    }).join("");
+    var pay = "";
+    if (o.status === "awaiting_payment" && (o.ccp || o.baridimob)) {
+      var dl = o.ccp ?
+        "<dt>" + t("ok_holder") + "</dt><dd>" + esc(o.ccp.holder) + "</dd>" +
+        "<dt>" + t("ok_acc") + '</dt><dd dir="ltr">' + esc(o.ccp.account) + ' <button class="copy" type="button" data-copy="' + esc(o.ccp.account) + '">' + t("ft_copy") + "</button></dd>" +
+        "<dt>" + t("ok_key") + '</dt><dd dir="ltr">' + esc(o.ccp.key) + ' <button class="copy" type="button" data-copy="' + esc(o.ccp.key) + '">' + t("ft_copy") + "</button></dd>" +
+        "<dt>" + t("ok_rip") + '</dt><dd dir="ltr">' + esc(o.ccp.rip) + ' <button class="copy" type="button" data-copy="' + esc(o.ccp.rip) + '">' + t("ft_copy") + "</button></dd>" :
+        "<dt>" + t("or_bm_rip") + '</dt><dd dir="ltr">' + esc(o.baridimob.rip) + ' <button class="copy" type="button" data-copy="' + esc(o.baridimob.rip) + '">' + t("ft_copy") + "</button></dd>";
+      pay = '<section class="ok-pay or-pay"><h3>' + ICON.post + t("or_pay_h") + "</h3><p>" + t("or_pay_amt", { total: "<b>" + money(o.total) + "</b>" }) +
+        '</p><dl class="info">' + dl + '<dt>' + t("or_total") + '</dt><dd><b>' + money(o.total) + ' </b><button class="copy" type="button" data-copy="' + o.total + '">' + t("ft_copy") + "</button></dd></dl></section>" +
+        '<section class="ok-pay or-up"><h3>' + t("or_up_h") + "</h3>" +
+        (ORD_STATE.sent ? '<p class="or-sent" role="status">✓ <b>' + t("or_up_sent") + "</b></p><p>" + t("or_up_sent_p") + "</p>" : "<p>" + t("or_up_p") + "</p>") +
+        '<p class="co-err" id="orUpErr" role="alert">' + (ORD_STATE.msg ? t(ORD_STATE.msg) : "") + "</p>" +
+        '<label class="btn ' + (ORD_STATE.sent ? "btn-ghost" : "btn-dark") + ' btn-lg" id="orUpBtn">' + (ORD_STATE.busy ? t("or_up_busy") : ORD_STATE.sent ? t("or_up_replace") : t("or_up_btn")) +
+        '<input type="file" id="orFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*" hidden' + (ORD_STATE.busy ? " disabled" : "") + "></label></section>";
     }
-    var ccp = PAY.ccp || {};
-    function v(x) { return esc(x || "") + (/X/.test(x || "") ? ' <em class="todo">(' + t("ok_fill") + ")</em>" : ""); }
-    var payBox = CO.pay === "ccp" ?
-      '<div class="ok-pay"><h3>' + ICON.post + t("ok_ccp_t") + "</h3><p>" + t("ok_ccp_p", { total: "<b>" + money(total) + "</b>" }) + '</p><dl class="info">' +
-      "<dt>" + t("ok_holder") + "</dt><dd>" + v(ccp.holder) + "</dd><dt>" + t("ok_acc") + '</dt><dd dir="ltr">' + v(ccp.account) + "</dd>" +
-      "<dt>" + t("ok_key") + '</dt><dd dir="ltr">' + v(ccp.key) + "</dd><dt>" + t("ok_rip") + '</dt><dd dir="ltr">' + v(ccp.rip) + ' <button class="copy" type="button" data-copy="' + esc(ccp.rip || "") + '">' + t("ft_copy") + "</button></dd></dl></div>" :
-      CO.pay === "card" && PAY.card.url ? '<div class="ok-pay"><a class="btn btn-dark btn-lg" href="' + esc(PAY.card.url) + '" target="_blank" rel="noopener">' + ICON.card + t("co_card") + "</a></div>" :
-      '<div class="ok-pay"><p class="ic">' + ICON.cash + "<span>" + t("ok_cod", { total: "<b>" + money(total) + "</b>" }) + "</span></p></div>";
-    $("#co").innerHTML = '<div class="ok">' +
-      '<div class="ok-tick" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15 27l7 7 15-16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
-      "<h1>" + t("ok_title", { name: esc(CO.name.trim().split(" ")[0]) }) + "</h1><p class=\"lead\">" + t("ok_sub", { id: "<b>" + id + "</b>" }) + "</p>" +
-      '<a class="btn btn-wa btn-lg" id="okSend" href="' + wa(msg) + '" target="_blank" rel="noopener">' + ICON.wa + t("ok_send") + "</a>" +
-      '<details class="ok-msg"><summary>' + t("ok_msg") + "</summary><pre>" + esc(msg) + '</pre><button class="copy" type="button" data-copy="' + esc(msg) + '">' + t("ft_copy") + "</button></details>" +
-      payBox +
-      '<ul class="lines">' + BAG.map(function (x, k) { return lineHtml(x, k, false); }).join("") + "</ul>" +
-      '<div class="sumrow total"><span>' + t("co_total") + "</span><b>" + money(total) + "</b></div>" +
-      '<a class="btn btn-ghost" href="index.html">' + t("ok_back") + "</a></div>";
-    $("#okSend").addEventListener("click", function () { BAG = []; bagSave(); });
-    try { window.scrollTo(0, 0); } catch (e) {}
+    var waBox = "";
+    try { var w = JSON.parse(ssGet(ORDER_WA) || "null"); if (w && w.n === o.number) waBox = '<section class="ok-pay"><h3>' + ICON.wa + t("or_wa_h") + "</h3><p>" + t("or_wa_p") + '</p><a class="btn btn-wa btn-lg" id="orWa" href="' + esc(w.u) + '" target="_blank" rel="noopener">' + ICON.wa + t("or_wa") + "</a></section>"; } catch (e) {}
+    root.innerHTML = '<div class="or"><p class="or-no" dir="ltr">' + esc(o.number) + "</p><h1>" + t("st_" + o.status) + "</h1>" + tl +
+      (o.status === "new" && !waBox ? '<p class="lead">' + t("or_new_p") + "</p>" : "") + pay + waBox +
+      "<h2>" + t("or_items") + '</h2><ul class="lines">' + lines + "</ul>" +
+      '<div class="sumrow total"><span>' + t("or_total") + "</span><b>" + money(o.total) + "</b></div>" +
+      '<dl class="info or-meta"><dt>' + t("or_deliv") + "</dt><dd>" + orderDelivLabel(o) + "</dd><dt>" + t("or_pay") + "</dt><dd>" + orderPayLabel(o) + "</dd></dl>" +
+      '<a class="btn btn-ghost" href="order.html" id="orOther">' + t("or_other") + '</a> <a class="btn btn-ghost" href="index.html">' + t("ok_back") + "</a></div>";
+    var fi = $("#orFile"); if (fi) fi.addEventListener("change", function () { if (fi.files && fi.files[0]) orderUpload(fi.files[0]); });
+    var oo = $("#orOther"); if (oo) oo.addEventListener("click", function () { ORD = null; ORD_STATE = { sent: false, msg: "", busy: false }; try { history.replaceState(null, "", "order.html"); } catch (e) {} orderBoot(); });
+  }
+  /* Resize like the admin does (max 1600 px, JPEG 0.82) when the browser can decode the photo; otherwise send the original. */
+  function shrink(file) {
+    return new Promise(function (ok) {
+      var done = function (b) { ok(b || file); };
+      try {
+        if (!window.createImageBitmap) return done();
+        createImageBitmap(file, { imageOrientation: "from-image" }).then(function (bmp) {
+          var r = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(bmp.width * r)); c.height = Math.max(1, Math.round(bmp.height * r));
+          var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+          if (bmp.close) bmp.close();
+          c.toBlob(function (b) { done(b && b.size ? b : null); }, "image/jpeg", 0.82);
+        }, function () { done(); });
+      } catch (e) { done(); }
+    });
+  }
+  function orderUpload(file) {
+    var okType = /^image\/(jpeg|png|webp|heic|heif)$/.test((file.type || "").toLowerCase()) || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || "");
+    if (!okType && file.type && file.type.indexOf("image/") !== 0) { ORD_STATE.msg = "or_up_type"; return orderPage(); }
+    ORD_STATE.busy = true; ORD_STATE.msg = ""; orderPage();
+    var ph = ssGet(ORDER_PH + ORD.number);
+    shrink(file).then(function (blob) {
+      if (blob.size > MAX_UP) { ORD_STATE.busy = false; ORD_STATE.msg = "or_up_big"; return orderPage(); }
+      var fd = new FormData();
+      fd.append("file", blob, blob === file ? (file.name || "receipt") : "receipt.jpg");
+      return fetch("/api/orders/" + encodeURIComponent(ORD.number) + "/receipt?phone=" + encodeURIComponent(ph), { method: "POST", body: fd }).then(function (r) {
+        ORD_STATE.busy = false;
+        if (r.status === 204) { ORD_STATE.sent = true; ssSet("abdellis-receipt-" + ORD.number, "1"); ORD_STATE.msg = ""; }
+        else if (r.status === 415) ORD_STATE.msg = "or_up_type";
+        else if (r.status === 413) ORD_STATE.msg = "or_up_big";
+        else if (r.status === 409) { return orderLoad(ORD.number, ph).then(function () { orderPage(); }); }
+        else if (r.status === 429) ORD_STATE.msg = "or_many";
+        else ORD_STATE.msg = "or_up_fail";
+        orderPage();
+      });
+    }).then(null, function () { ORD_STATE.busy = false; ORD_STATE.msg = "or_up_fail"; orderPage(); });
+  }
+  function orderBoot() {
+    var root = $("#or"); if (!root) return;
+    if (ORD) return orderPage();
+    var q = orderUrlParams(), n = q.n || "", ph = q.p || "";
+    if (ph) { ssSet(ORDER_PH + n, ph); try { history.replaceState(null, "", "order.html?n=" + encodeURIComponent(n)); } catch (e) {} }
+    if (n && !ph) ph = ssGet(ORDER_PH + n);
+    var showForm = function (msgKey) {
+      var last = ""; try { last = localStorage.getItem(ORDER_LAST) || ""; } catch (e) {}
+      root.innerHTML = orderForm(n || last, msgKey);
+      $("#orForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var nn = $("#orn").value.trim().toUpperCase(), pp = normPhone($("#orp").value);
+        if (!nn || !/^0[567]\d{8}$/.test(pp)) { $("#f_orn").classList.toggle("bad", !nn); $("#f_orp").classList.toggle("bad", !/^0[567]\d{8}$/.test(pp)); return; }
+        n = nn; root.innerHTML = '<p class="lead">' + t("or_loading") + "</p>";
+        orderLoad(nn, pp).then(function (r) { if (r === "ok") { ORD_STATE.sent = ssGet("abdellis-receipt-" + nn) === "1"; orderPage(); } else showForm(r === "many" ? "or_many" : r === "nf" ? "or_nf" : "or_err"); });
+      });
+    };
+    if (n && ph) {
+      root.innerHTML = '<p class="lead">' + t("or_loading") + "</p>";
+      orderLoad(n, ph).then(function (r) { if (r === "ok") { ORD_STATE.sent = ssGet("abdellis-receipt-" + n) === "1"; orderPage(); } else showForm(r === "many" ? "or_many" : r === "nf" ? "or_nf" : "or_err"); });
+    } else showForm("");
   }
 
   /* ---------- Legal page: show the current language, fill company details and fees from data.js ---------- */
@@ -1329,6 +1556,7 @@
     if (page === "stores") stores();
     if (page === "brand") brandPage();
     if (page === "checkout") checkout();
+    if (page === "order") orderBoot();
     if (page === "legal") legalPage();
     bagEnsure();
     if (rerender && !$("#bag").hidden) renderBag(false);

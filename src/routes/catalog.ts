@@ -136,12 +136,12 @@ catalog.get("/data.js", async (c) => {
       name: { en: s.name_en || s.name_fr, fr: s.name_fr, ar: s.name_ar },
       address: { en: s.address_fr, fr: s.address_fr, ar: s.address_ar },
       phone: phones[0] ? fmtPhone(phones[0]) : "",
-      lat: s.lat, lng: s.lng, sample: false,
+      lat: s.lat, lng: s.lng, sample: false, sellsOnline: !!s.sells_online,
     };
   });
 
   const products = await loadProducts(db);
-  const wilayas = wilayaRows.map((w) => [w.code, w.name_fr, w.name_ar]);
+  const wilayas = wilayaRows.map((w) => [w.code, w.name_fr, w.name_ar, w.fee_home, w.fee_desk]);
   const body = `window.ABDELLIS = ${JSON.stringify({ config, products, stores, wilayas })};\n`;
   return new Response(body, {
     headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=60" },

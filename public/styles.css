@@ -885,3 +885,29 @@ textarea.field { resize: vertical; font-family: var(--font); }
 .sw.so::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--fg) calc(50% - 1.5px), var(--fg) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
 .so-note { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13px; color: var(--mut); }
 .qty button:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ---------- Order page ---------- */
+.or { max-width: 640px; margin: 30px auto; display: grid; gap: 16px; }
+.or h1 { font-weight: 900; font-stretch: 112%; font-size: clamp(28px, 5vw, 42px); margin: 0; }
+.or h2 { margin: 8px 0 0; font-size: 18px; }
+.or-no { margin: 0; color: var(--mut); font-weight: 700; letter-spacing: .04em; }
+.or-form { max-width: 460px; display: grid; gap: 14px; }
+.tl { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; text-align: center; }
+.tl li { position: relative; display: grid; justify-items: center; gap: 6px; font-size: 12px; color: var(--mut); font-weight: 600; }
+.tl li i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line2); background: var(--bg); position: relative; z-index: 1; }
+.tl li::before { content: ""; position: absolute; top: 7px; inset-inline-start: -50%; width: 100%; height: 2px; background: var(--line2); }
+.tl li:first-child::before { display: none; }
+.tl li.done, .tl li.now { color: var(--fg); }
+.tl li.done i, .tl li.now i { background: var(--green); border-color: var(--green); }
+.tl li.done::before, .tl li.now::before { background: var(--green); }
+.tl li.now i { box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 25%, transparent); }
+.tl li.mute { opacity: .55; }
+.tl li.bad { color: var(--red); opacity: 1; }
+.tl li.bad i { background: var(--red); border-color: var(--red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 25%, transparent); }
+.tl li.bad::before { background: var(--red); }
+.or-sent { color: var(--green); font-size: 18px; margin: 0 0 6px; }
+.or .ok-pay .btn { cursor: pointer; justify-content: center; }
+.or-meta { margin-top: 4px; }
+.co-err ul { margin: 6px 0; padding-inline-start: 20px; font-weight: 600; }
+#coWa { margin-top: 10px; }
+.pick { margin-top: 10px; }
