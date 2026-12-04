@@ -97,7 +97,7 @@ orders.post("/api/orders", async (c) => {
     const r = await db
       .prepare(
         `SELECT v.id, p.price, p.name_ar, p.name_fr, p.name_en FROM variants v JOIN products p ON p.id = v.product_id
-         WHERE v.product_id = ? AND v.color = ? AND v.size = ? AND p.status = 'published'`,
+         WHERE v.product_id = ? AND v.color = ? AND v.size = ? AND v.hidden = 0 AND p.status = 'published'`,
       )
       .bind(it.productId, it.color, it.size)
       .first<{ id: number; price: number; name_ar: string; name_fr: string; name_en: string }>();

@@ -51,6 +51,7 @@ export async function loadProducts(db: D1Database, filter: { cat?: string; brand
     db.prepare(
       `SELECT v.product_id, v.color, v.size, COALESCE(SUM(CASE WHEN s.sells_online = 1 THEN st.qty ELSE 0 END), 0) AS qty
        FROM variants v LEFT JOIN stock st ON st.variant_id = v.id LEFT JOIN stores s ON s.id = st.store_id
+       WHERE v.hidden = 0
        GROUP BY v.id ORDER BY v.product_id, v.color, v.size`,
     ),
   ]).then((r) => r.map((x) => x.results));
@@ -122,6 +123,7 @@ catalog.get("/data.js", async (c) => {
     payments: {
       cod: true,
       ccp: { enabled: !!ccp.enabled, holder: ccp.holder ?? "", account: ccp.account ?? "", key: ccp.key ?? "", rip: ccp.rip ?? "" },
+      baridimob: { enabled: !!set.baridimob?.enabled, rip: set.baridimob?.rip ?? "" },
       card: { enabled: false, url: "" },
     },
   };

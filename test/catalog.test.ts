@@ -93,10 +93,22 @@ describe("GET /photos/:key", () => {
     expect(res.headers.get("content-type")).toContain("image/jpeg");
   });
   it("streams from R2 when present, 404 otherwise", async () => {
-    await env.PHOTOS.put("p/1.jpg", new Uint8Array([1, 2, 3]), { httpMetadata: { contentType: "image/jpeg" } });
-    const res = await SELF.fetch("https://shop.test/photos/p/1.jpg");
+    await env.PHOTOS.put("products/1/1.jpg", new Uint8Array([1, 2, 3]), { httpMetadata: { contentType: "image/jpeg" } });
+    const res = await SELF.fetch("https://shop.test/photos/products/1/1.jpg");
     expect(res.status).toBe(200);
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
     expect((await SELF.fetch("https://shop.test/photos/nope.jpg")).status).toBe(404);
+  });
+});
+
+describe("hidden variants", () => {
+  it("are excluded from colours, sizes and stock", async () => {
+    await env.DB.prepare("UPDATE variants SET hidden=1 WHERE id=?").bind(await vid()).run();
+    try {
+      const p = nuage(await load());
+      expect(p.stock.white?.["38"]).toBeUndefined();
+    } finally {
+      await env.DB.prepare("UPDATE variants SET hidden=0").run();
+    }
   });
 });
