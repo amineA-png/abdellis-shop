@@ -212,6 +212,16 @@ await page.reload(); await page.waitForSelector("#stockGrid [data-sku]");
 ok((await page.inputValue('#stockGrid [data-sku$="-black-38"]')) === "2", "stock grid: size 38 = 2 persisted");
 await audit(page, "product-owner-edit", "ar");
 
+// stock grid must send only the cells the user changed (an untouched cell may have moved on the server meanwhile)
+await page.fill('#stockGrid [data-sku$="-black-38"]', "2"); // keep as loaded
+await page.evaluate(async (id) => fetch("/admin/api/stock", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ storeId: "mamlakat-asaka", rows: [{ sku: `${id}-black-38`, qty: 9 }] }) }), productId); // "an order" changes it behind the page's back
+await page.fill('#stockGrid [data-sku$="-black-39"]', "3");
+await page.click("#gSave"); await page.waitForSelector(".toast:not(.err)");
+await page.waitForTimeout(500);
+const q2 = await page.evaluate(async (id) => { const rows = (await (await fetch(`/admin/api/stock?store=mamlakat-asaka&product=${id}`)).json()).rows; const g = (s) => rows.find((r) => r.sku === `${id}-black-${s}`).qty; return [g(38), g(39)]; }, productId);
+ok(q2[0] === 9 && q2[1] === 3, `stock grid: untouched cell keeps the server value (38 -> ${q2[0]}, expected 9; 39 -> ${q2[1]}, expected 3)`);
+ok((await page.inputValue('#stockGrid [data-sku$="-black-38"]')) === "9", "stock grid reloads after save");
+
 // import: CSV (with a bad line) and an Excel file with a NUMERIC sku cell
 await go(page, "#/import"); await page.waitForSelector("#iFile", { state: "attached" });
 const csv = join(tmp, "stock.csv");
@@ -223,6 +233,13 @@ await audit(page, "import", "ar");
 await page.click("#iGo"); await page.waitForSelector("#iOut .card:not(:has(#iGo))");
 const qty38 = await page.evaluate(async (id) => (await (await fetch(`/admin/api/stock?store=mamlakat-asaka&product=${id}`)).json()).rows.find((r) => r.size === 38 && r.color === "black").qty, productId);
 ok(qty38 === 5, "import: CSV applied (38 -> 5)");
+const verb = await page.evaluate(async () => {
+  const m = await import("/admin/import.js");
+  const f = new File(["sku,qty\n00042,5\n0123456789012,3\n1/2,4\n"], "v.csv", { type: "text/csv" });
+  const { aoa, firstRow } = await m.readFile(f);
+  return m.extractRows(aoa, firstRow).rows.map((r) => r.sku);
+});
+ok(JSON.stringify(verb) === JSON.stringify(["00042", "0123456789012", "1/2"]), "import: CSV cell text kept verbatim " + JSON.stringify(verb));
 const X = await import(new URL("../public/admin/vendor/xlsx.mjs", import.meta.url));
 const ws = X.utils.aoa_to_sheet([["Référence", "Quantité"], [5901234123457, 4], [`${productId}-black-38`, 2]]);
 const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, "S");
@@ -276,6 +293,15 @@ await page.waitForFunction(() => document.querySelector(".badge.st-shipped"));
 await page.click('[data-to="cancelled"]'); await page.waitForSelector(".modal"); await page.click('.modal [data-x="yes"]');
 await page.waitForFunction(() => document.querySelector(".badge.st-cancelled"));
 ok(true, "ship, then cancel (after confirmation) -> cancelled");
+// a slow previous screen must not overwrite the current one
+await page.route(`**/admin/api/products/${productId}`, async (route) => { await new Promise((r) => setTimeout(r, 1500)); route.continue(); });
+await go(page, "#/products/" + productId);
+await page.waitForTimeout(200);
+await go(page, "#/orders");
+await page.waitForSelector("#chips");
+await page.waitForTimeout(2200);
+ok((await page.locator("#pform").count()) === 0 && (await page.locator("#chips").count()) === 1 && page.url().endsWith("#/orders"), "slow product screen does not overwrite #/orders");
+await page.unroute(`**/admin/api/products/${productId}`);
 await logout(page);
 await ctx.close();
 

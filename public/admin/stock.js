@@ -21,7 +21,7 @@ export async function mountStockGrid(el, productId, me) {
       for (const x of r.rows) { if (!byColor.has(x.color)) byColor.set(x.color, []); byColor.get(x.color).push(x); }
       body.innerHTML = [...byColor].map(([color, rows]) => `
         <fieldset class="colorblock"><legend>${esc(t("c_" + color) === "c_" + color ? color : t("c_" + color))}</legend>
-          <div class="sizes">${rows.map((x) => `<label class="cell"><span>${esc(x.size)}</span><input type="number" inputmode="numeric" min="0" max="99999" step="1" value="${esc(x.qty)}" data-sku="${esc(x.sku)}" aria-label="${esc(color + " " + x.size)}"></label>`).join("")}</div>
+          <div class="sizes">${rows.map((x) => `<label class="cell"><span>${esc(x.size)}</span><input type="number" inputmode="numeric" min="0" max="99999" step="1" value="${esc(x.qty)}" data-orig="${esc(x.qty)}" data-sku="${esc(x.sku)}" aria-label="${esc(color + " " + x.size)}"></label>`).join("")}</div>
         </fieldset>`).join("") +
         `<button class="btn btn-red btn-block" id="gSave">${esc(t("saveStock"))}</button>`;
       $("#gSave", body).onclick = (e) => busy(e.currentTarget, async () => {
@@ -29,9 +29,11 @@ export async function mountStockGrid(el, productId, me) {
         for (const i of $$("input[data-sku]", body)) {
           const v = i.value.trim() === "" ? 0 : Number(i.value);
           if (!Number.isInteger(v) || v < 0 || v > 99999) { i.focus(); toast(t("err_invalid"), "err"); return; }
-          rows.push({ sku: i.dataset.sku, qty: v });
+          // Only changed cells: an untouched cell may have moved on the server (orders) since the grid loaded.
+          if (v !== Number(i.dataset.orig)) rows.push({ sku: i.dataset.sku, qty: v });
         }
-        try { await put("/stock", { storeId: store, rows }); toast(t("saved")); } catch (e2) { toastError(e2); }
+        if (!rows.length) { toast(t("saved")); return; }
+        try { await put("/stock", { storeId: store, rows }); toast(t("saved")); await load(); } catch (e2) { toastError(e2); }
       });
     } catch (e) { body.innerHTML = errorBlock(e); }
   }

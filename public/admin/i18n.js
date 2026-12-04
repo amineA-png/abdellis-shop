@@ -1,7 +1,7 @@
 // Admin strings. Arabic (default, RTL) and French are complete; English is not offered in the admin.
-import { AR, FR } from "./strings.js";
+import { AR, FR, EN } from "./strings.js";
 
-const DICT = { ar: AR, fr: FR };
+const DICT = { ar: AR, fr: FR, en: EN };
 const KEY = "abdellis-admin-lang";
 let lang = "ar";
 try { const s = localStorage.getItem(KEY); if (s === "fr" || s === "ar") lang = s; } catch (e) { /* private mode */ }

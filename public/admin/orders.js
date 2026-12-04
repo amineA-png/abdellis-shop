@@ -71,7 +71,7 @@ async function list(el, me) {
 }
 
 function recap(o, lang) {
-  const lines = o.items.map((i) => `- ${i.name} (${i.color} ${i.size}) x${i.qty} = ${money2(i.unitPrice * i.qty, lang)}`);
+  const lines = o.items.map((i) => `- ${i.name} (${tl(lang, "c_" + i.color) === "c_" + i.color ? i.color : tl(lang, "c_" + i.color)} ${i.size}) x${i.qty} = ${money2(i.unitPrice * i.qty, lang)}`);
   const place = (lang === "ar" ? o.wilayaName.ar : o.wilayaName.fr) || o.wilaya;
   return [
     tl(lang, "wa_hello", { name: o.name }),
@@ -89,7 +89,7 @@ async function detail(el, number, me) {
   const stores = me.role === "owner" ? await loadStores().catch(() => []) : [];
   const place = (getLang() === "ar" ? o.wilayaName.ar : o.wilayaName.fr) || String(o.wilaya);
   const digits = String(o.phone).replace(/\D/g, "");
-  const wa = `https://wa.me/${digits}?text=${encodeURIComponent(recap(o, o.lang === "fr" || o.lang === "ar" ? o.lang : "fr"))}`;
+  const wa = `https://wa.me/${digits}?text=${encodeURIComponent(recap(o, ["ar", "fr", "en"].includes(o.lang) ? o.lang : "fr"))}`;
   const next = NEXT[o.status] || [];
   const canReassign = me.role === "owner" && ["new", "awaiting_payment", "confirmed"].includes(o.status) && stores.filter((s) => s.sellsOnline).length > 1;
   el.innerHTML = `

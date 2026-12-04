@@ -95,15 +95,20 @@ async function route() {
   if (cleanup) { cleanup(); cleanup = null; }
   if (!screen || !screen.roles.includes(me.role)) { location.replace(home()); return; }
   $$tabs(screen.tab);
-  view.innerHTML = spinner();
+  // Each render gets its own container; a superseded screen keeps writing into a detached node, never into the current one.
+  const box = document.createElement("div");
+  box.className = "screen";
+  box.innerHTML = spinner();
+  view.replaceChildren(box);
   window.scrollTo(0, 0);
   try {
     const mod = await screen.load();
     if (seq !== renderSeq) return;
     $("#screenTitle").textContent = t("tab_" + (name === "import" || name === "users" ? name : screen.tab));
-    cleanup = (await mod.render(view, params, me)) || null;
+    const c = (await mod.render(box, params, me)) || null;
+    if (seq === renderSeq) cleanup = c; else if (c) c();
   } catch (e) {
-    if (seq === renderSeq) view.innerHTML = errorBlock(e);
+    if (seq === renderSeq) box.innerHTML = errorBlock(e);
   }
 }
 function $$tabs(active) {

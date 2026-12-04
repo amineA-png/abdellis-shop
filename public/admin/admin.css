@@ -26,8 +26,9 @@ img { max-width: 100%; }
 .top-in { display: flex; align-items: center; gap: 8px; height: 56px; padding-inline: 14px; }
 .top-in h1 { flex: 1; font-size: 20px; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .view { padding: 14px 14px calc(var(--tab-h) + 24px + env(safe-area-inset-bottom, 0)); max-width: 640px; margin-inline: auto; display: flex; flex-direction: column; gap: 12px; outline: none; }
-.view > *, .view form { min-width: 0; }
-.view form { display: flex; flex-direction: column; gap: 12px; }
+.screen { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.view > *, .screen > *, .screen form { min-width: 0; }
+.screen form { display: flex; flex-direction: column; gap: 12px; }
 .tabs { position: fixed; inset-inline: 0; bottom: 0; z-index: 20; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0); }
 .tabs a { flex: 1; min-height: var(--tab-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; font-size: 12px; font-weight: 700; color: var(--mut); }
 .tabs a svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

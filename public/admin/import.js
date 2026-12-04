@@ -27,14 +27,28 @@ export function extractRows(aoa, firstRow = 0) {
   return { rows };
 }
 
-async function readFile(file) {
+/** Cell text verbatim: strings stay as typed (leading zeros, barcodes); numbers use their displayed text when it is plain digits. */
+function sheetToRows(X, ws) {
+  const rg = X.utils.decode_range(ws["!ref"]);
+  const aoa = [];
+  for (let r = rg.s.r; r <= rg.e.r; r++) {
+    const row = [];
+    for (let c = rg.s.c; c <= rg.e.c; c++) {
+      const cell = ws[X.utils.encode_cell({ r, c })];
+      row.push(!cell ? "" : cell.t === "s" ? String(cell.v) : cell.t === "n" ? (/^\d+$/.test(cell.w || "") ? cell.w : String(cell.v)) : String(cell.w ?? cell.v ?? ""));
+    }
+    aoa.push(row);
+  }
+  return { aoa, firstRow: rg.s.r };
+}
+
+export async function readFile(file) {
   const X = await import("./vendor/xlsx.mjs");
   const isCsv = /\.(csv|txt)$/i.test(file.name);
-  const wb = isCsv ? X.read(await file.text(), { type: "string" }) : X.read(await file.arrayBuffer(), { type: "array" });
+  const wb = isCsv ? X.read(await file.text(), { type: "string", raw: true }) : X.read(await file.arrayBuffer(), { type: "array" });
   const ws = wb.Sheets[wb.SheetNames[0]];
   if (!ws || !ws["!ref"]) return { aoa: [], firstRow: 0 };
-  // sheet_to_json starts at the first used row, so remember its offset to keep line numbers equal to the spreadsheet row.
-  return { aoa: X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "", blankrows: true }), firstRow: X.utils.decode_range(ws["!ref"]).s.r };
+  return sheetToRows(X, ws);
 }
 
 export async function render(el, params, me) {

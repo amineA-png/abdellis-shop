@@ -96,3 +96,10 @@ export const FR = {
   active: "Actif", inactive: "Désactivé", activate: "Activer", deactivate: "Désactiver", resetPassword: "Changer le mot de passe", newPassword: "Nouveau mot de passe", min10: "10 caractères minimum",
   addUser: "Ajouter un membre", fullName: "Nom", role: "Rôle", create: "Créer", role_owner: "Propriétaire", role_manager: "Gérant de magasin", role_uploader: "Photographe (produits)",
 };
+
+// English: only what customer-facing text needs (the WhatsApp recap follows the order's language). The admin UI itself stays AR/FR.
+export const EN = {
+  wa_hello: "Hello {name},", wa_order: "About your Abdellis order {n}:", wa_thanks: "Thank you for your trust. Abdellis",
+  delivery: "Delivery", total: "Total", dl_home: "Home delivery", dl_desk: "Stop-desk", dl_pickup: "Store pickup",
+  c_black: "Black", c_white: "White", c_brown: "Brown", c_tan: "Tan", c_red: "Red", c_navy: "Navy", c_grey: "Grey", c_green: "Green",
+};
