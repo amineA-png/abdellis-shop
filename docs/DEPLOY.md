@@ -40,6 +40,13 @@ Depuis le dossier du projet, avec le jeton dans la variable `CLOUDFLARE_API_TOKE
    - À la main : ouvrir `/`, `/collection.html`, `/mamlakat-asaka`, `/api/health`, puis se connecter sur `/admin/`.
    - **Si la connexion échoue avec l'erreur Cloudflare 1102 (limite de CPU dépassée)** : le calcul du mot de passe (PBKDF2, 100 000 itérations) est trop lourd pour le plan gratuit. Baissez **les deux** valeurs à 50 000 : `ITERATIONS` dans `src/lib/auth.ts` et `PBKDF2_ITERATIONS` dans `scripts/password-hash.mjs`. Redéployez (`npx wrangler deploy`), puis recréez le compte propriétaire (étape 6, même e-mail : le mot de passe est réenregistré avec le nombre réduit) ; faites de même pour chaque membre du personnel (*admin → Équipe*, nouveau mot de passe). Les empreintes existantes continuent de fonctionner : la vérification accepte toute empreinte de 1 à 100 000 itérations.
 
+### 2b. Mises à jour : publication automatique depuis GitHub (en place depuis le 2026-12-05)
+
+- Le code est sur GitHub, dépôt privé `amineA-png/abdellis-shop`. Cloudflare (*Workers & Pages → abdellis-shop → Paramètres → Build*) est relié à ce dépôt : chaque enregistrement sur la branche `master` est construit puis publié automatiquement (`npx wrangler deploy`), en une à deux minutes.
+- Une nouvelle migration de base de données (`migrations/00NN_*.sql`) n'est **pas** appliquée par cette publication : lancez `npx wrangler d1 migrations apply abdellis --remote` **avant** d'enregistrer le code qui en dépend.
+- Depuis une session Claude dans le cloud, `wrangler deploy` échoue à l'envoi des fichiers (le réseau de la session remplace le jeton d'envoi par la clé API enregistrée). C'est pourquoi la publication passe par GitHub. Les commandes `wrangler d1 …` et `r2 …` fonctionnent, elles.
+- Adresse de test : <https://abdellis-shop.abdellis.workers.dev>.
+
 ### 3. Alertes Telegram (nouvelles commandes, reçus de paiement)
 
 1. Dans Telegram, parlez à **@BotFather** : `/newbot`, choisissez un nom et un identifiant, copiez le **jeton**.
@@ -112,6 +119,13 @@ From the project folder, with the token in `CLOUDFLARE_API_TOKEN`:
    - `node scripts/check-checkout.mjs <url>`: note that this script resets the stock of product 26 using `wrangler d1 execute ... --local` commands, so it is designed for the local dev server. In production, place a test cash-on-delivery order by hand and cancel it in the admin: the stock comes back.
    - By hand: open `/`, `/collection.html`, `/mamlakat-asaka`, `/api/health`, then log in at `/admin/`.
    - **If login fails with Cloudflare error 1102 (CPU limit exceeded)**: the password hashing (PBKDF2, 100,000 iterations) is too heavy for the free plan. Lower **both** values to 50,000: `ITERATIONS` in `src/lib/auth.ts` and `PBKDF2_ITERATIONS` in `scripts/password-hash.mjs`. Redeploy (`npx wrangler deploy`), then recreate the owner account (step 6, same email: the password is stored again with the lower count), and do the same for each staff member (*admin → Team*, new password). Existing hashes keep working: verification accepts any stored hash from 1 to 100,000 iterations.
+
+### 2b. Updates: automatic publishing from GitHub (in place since 2026-12-05)
+
+- The code is on GitHub, private repository `amineA-png/abdellis-shop`. Cloudflare (*Workers & Pages → abdellis-shop → Settings → Build*) is connected to it: every commit on the `master` branch is built and published automatically (`npx wrangler deploy`) within a minute or two.
+- A new database migration (`migrations/00NN_*.sql`) is **not** applied by this publishing: run `npx wrangler d1 migrations apply abdellis --remote` **before** pushing code that depends on it.
+- From a Claude cloud session, `wrangler deploy` fails at the asset upload (the session's network replaces the upload token with the saved API key), which is why publishing goes through GitHub. `wrangler d1 …` and `r2 …` commands do work there.
+- Test address: <https://abdellis-shop.abdellis.workers.dev>.
 
 ### 3. Telegram alerts (new orders, payment receipts)
 
