@@ -34,7 +34,7 @@ Depuis le dossier du projet, avec le jeton dans la variable `CLOUDFLARE_API_TOKE
 7. **SheetJS** (import Excel de l'admin) : remplacer `public/admin/vendor/xlsx.mjs` par `package/xlsx.mjs` du fichier officiel <https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz>, après comparaison des octets (voir `public/admin/vendor/xlsx.PROVENANCE.md`).
 8. `npx wrangler deploy` : affiche l'adresse `https://abdellis-shop.<compte>.workers.dev`.
 9. Tests de fumée sur cette adresse (Playwright doit être installé) :
-   - `node scripts/check-storefront.mjs https://abdellis-shop.<compte>.workers.dev`
+   - `node scripts/check-storefront.mjs https://abdellis-shop.<compte>.workers.dev` : il faut au moins un produit publié avec du stock (saisissez-en dans l'admin d'abord). La partie « couleur personnalisée » écrit dans la base locale, elle est donc sautée (SKIP) sur une adresse en ligne.
    - `node scripts/check-admin.mjs <url> <email-proprio> <mot-de-passe> <email-photographe> <mot-de-passe>` : crée (ou réactive) un compte photographe de test et le **désactive à la fin**. Vérifiez ensuite dans *admin → Équipe* qu'il est bien inactif (si le script s'est arrêté avant la fin, désactivez-le à la main).
    - `node scripts/check-checkout.mjs <url>` : attention, ce script prépare et remet à zéro le stock du produit 26 avec des commandes `wrangler d1 execute ... --local` ; il est conçu pour le serveur local. En production, faites plutôt une commande test à la main (paiement à la livraison), puis annulez-la dans l'admin : le stock revient.
    - À la main : ouvrir `/`, `/collection.html`, `/mamlakat-asaka`, `/api/health`, puis se connecter sur `/admin/`.
@@ -107,7 +107,7 @@ From the project folder, with the token in `CLOUDFLARE_API_TOKEN`:
 7. **SheetJS** (admin Excel import): replace `public/admin/vendor/xlsx.mjs` with `package/xlsx.mjs` from the official <https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz>, after a byte comparison (see `public/admin/vendor/xlsx.PROVENANCE.md`).
 8. `npx wrangler deploy`: prints `https://abdellis-shop.<account>.workers.dev`.
 9. Smoke tests against that URL (Playwright must be installed):
-   - `node scripts/check-storefront.mjs https://abdellis-shop.<account>.workers.dev`
+   - `node scripts/check-storefront.mjs https://abdellis-shop.<account>.workers.dev`: needs at least one published product with stock (enter some in the admin first). The custom-colour part writes to the local database, so it is skipped (SKIP) against a live URL.
    - `node scripts/check-admin.mjs <url> <owner-email> <owner-password> <uploader-email> <uploader-password>`: creates (or reactivates) a test uploader account and **deactivates it at the end**. Afterwards check in *admin → Team* that it is inactive (if the script stopped early, deactivate it by hand).
    - `node scripts/check-checkout.mjs <url>`: note that this script resets the stock of product 26 using `wrangler d1 execute ... --local` commands, so it is designed for the local dev server. In production, place a test cash-on-delivery order by hand and cancel it in the admin: the stock comes back.
    - By hand: open `/`, `/collection.html`, `/mamlakat-asaka`, `/api/health`, then log in at `/admin/`.

@@ -77,23 +77,28 @@ describe("password hashing", () => {
 });
 
 describe("create-owner SQL", () => {
+  // wrangler d1 execute --file runs each statement; do the same here, in one transaction
+  const runOwnerSql = (sql: string) => env.DB.batch(sql.split(/;\n/).map((s) => env.DB.prepare(s.replace(/;$/, ""))));
   it("escapes quotes, normalises email, embeds a verifiable hash", async () => {
     const sql: string = await ownerSql({ email: "  O'Neil@X.dz ", name: "Jean d'Arc", password: "owner-pass-123" });
-    const m = /^INSERT INTO users \(email, name, pass_hash, role, store_id, active\) VALUES \('((?:[^']|'')*)', '((?:[^']|'')*)', '([^']*)', 'owner', NULL, 1\)\n  ON CONFLICT\(email\) DO UPDATE SET name = excluded\.name, pass_hash = excluded\.pass_hash, role = 'owner', store_id = NULL, active = 1;$/.exec(sql);
+    const m = /^INSERT INTO users \(email, name, pass_hash, role, store_id, active\) VALUES \('((?:[^']|'')*)', '((?:[^']|'')*)', '([^']*)', 'owner', NULL, 1\)\n  ON CONFLICT\(email\) DO UPDATE SET name = excluded\.name, pass_hash = excluded\.pass_hash, role = 'owner', store_id = NULL, active = 1;\nDELETE FROM sessions WHERE user_id = \(SELECT id FROM users WHERE email = '((?:[^']|'')*)'\);$/.exec(sql);
     expect(m).not.toBeNull();
     expect(m![1].replace(/''/g, "'")).toBe("o'neil@x.dz");
     expect(m![2].replace(/''/g, "'")).toBe("Jean d'Arc");
+    expect(m![4]).toBe(m![1]);
     expect(await verifyPassword("owner-pass-123", m![3])).toBe(true);
     // and it is executable SQL
     await env.DB.exec("DELETE FROM users");
-    await env.DB.prepare(sql).run();
+    await runOwnerSql(sql);
     expect((await env.DB.prepare("SELECT email FROM users").first<{ email: string }>())!.email).toBe("o'neil@x.dz");
   });
   it("running it again for the same email resets that owner's password (re-hash after lowering ITERATIONS)", async () => {
-    await env.DB.prepare(await ownerSql({ email: "boss@x.dz", name: "Boss", password: "first-pass-123" })).run();
+    await runOwnerSql(await ownerSql({ email: "boss@x.dz", name: "Boss", password: "first-pass-123" }));
     const id = (await env.DB.prepare("SELECT id FROM users WHERE email = 'boss@x.dz'").first<{ id: number }>())!.id;
     await env.DB.prepare("UPDATE users SET active = 0 WHERE id = ?").bind(id).run();
-    await env.DB.prepare(await ownerSql({ email: "Boss@X.dz", name: "Boss 2", password: "second-pass-456" })).run();
+    await env.DB.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES ('old-session', ?, '2999-01-01T00:00:00Z')").bind(id).run();
+    await runOwnerSql(await ownerSql({ email: "Boss@X.dz", name: "Boss 2", password: "second-pass-456" }));
+    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?").bind(id).first("n")).toBe(0);
     const u = (await env.DB.prepare("SELECT id, name, pass_hash, role, active FROM users WHERE email = 'boss@x.dz'").first<any>())!;
     expect(u).toMatchObject({ id, name: "Boss 2", role: "owner", active: 1 });
     expect(await verifyPassword("second-pass-456", u.pass_hash)).toBe(true);

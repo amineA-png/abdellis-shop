@@ -2,7 +2,7 @@
 //   node scripts/check-storefront.mjs http://localhost:8799 [shotsDir]
 // Needs some stock > 0 on at least one published product (local D1: UPDATE stock SET qty=2 ...).
 // The custom-colour / colour-photo section adds a "light_blue" variant and two tagged photos to product 27 in the LOCAL
-// D1 (npx wrangler d1 execute abdellis --local) and removes them again at the end.
+// D1 (npx wrangler d1 execute abdellis --local) and removes them again at the end; it is skipped when the URL is not local.
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 const require = createRequire(import.meta.url);
@@ -185,7 +185,10 @@ await page.evaluate(() => localStorage.setItem("abdellis-lang", "ar"));
 }
 
 // ---- custom colour (not one of the 8 known) and colour-tagged photos in the quick view
-try {
+// Writes test rows to the LOCAL D1, so it only runs against a local server (wrangler dev); skipped for a deployed URL.
+const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base);
+if (!isLocal) console.log("SKIP custom colour / colour photos: needs the local D1 (run against wrangler dev)");
+else try {
   d1(CUSTOM_CLEANUP);
   d1("INSERT INTO variants (product_id, color, size, sku) VALUES (27, 'light_blue', 38, '27-light_blue-38'); " +
     "INSERT INTO stock (variant_id, store_id, qty) SELECT id, 'mamlakat-asaka', 2 FROM variants WHERE sku = '27-light_blue-38'; " +
