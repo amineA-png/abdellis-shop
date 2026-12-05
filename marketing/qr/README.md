@@ -1,10 +1,10 @@
 # QR codes / رموز QR
 
-**Do not print before abdellis.com points to the new shop.** Three of these codes open pages on abdellis.com
-(`/`, `/mamlakat-asaka`, `/order`). Until the domain is switched to Cloudflare, they open the old site.
-The WhatsApp code works now.
+abdellis.com points to the new shop since 2026-12-05, so all four codes are ready to print.
+The Mamlakat Asaka page shows "new models coming soon" until products are assigned to the brand in the admin
+(open a product, set Brand to "Mamlakat Asaka" and publish it).
 
-**لا تطبع قبل تحويل abdellis.com إلى المتجر الجديد.** رمز واتساب يعمل من الآن.
+abdellis.com يعمل على المتجر الجديد منذ 2026-12-05: الرموز الأربعة جاهزة للطباعة.
 
 | File | What it opens |
 |---|---|

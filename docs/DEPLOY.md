@@ -58,6 +58,8 @@ Depuis le dossier du projet, avec le jeton dans la variable `CLOUDFLARE_API_TOKE
 
 ### 4. Brancher abdellis.com sur la boutique
 
+> **Fait le 2026-12-05.** `abdellis.com` et `www.abdellis.com` sont des domaines personnalisés du Worker `abdellis-shop` ; « Always Use HTTPS » est activé. Les anciens enregistrements DNS Netlify (A/AAAA) ont été remplacés ; une copie est dans `backup/abdellis.com-dns-before-cutover-2026-12-05.json` (hors git). Reste à faire : l'étape 4 (supprimer les sites Netlify).
+
 1. Dans Cloudflare : *Ajouter un domaine* → `abdellis.com` → plan **Free**. Cloudflare affiche deux serveurs de noms.
 2. Chez le registraire du domaine, remplacez les serveurs de noms par ces deux-là. La propagation peut prendre de quelques minutes à 24 h.
 3. Quand Cloudflare indique « Actif » : *Workers & Pages → abdellis-shop → Paramètres → Domaines et routes → Ajouter → Domaine personnalisé* → `abdellis.com` (puis `www.abdellis.com`).
@@ -137,6 +139,8 @@ From the project folder, with the token in `CLOUDFLARE_API_TOKEN`:
 6. Place a test order: the alert should arrive in the group. A second alert arrives when a customer uploads a CCP / BaridiMob receipt. Without the token or the chat id nothing is sent (the customer never sees an error).
 
 ### 4. Pointing abdellis.com at the shop
+
+> **Done on 2026-12-05.** `abdellis.com` and `www.abdellis.com` are Custom Domains of the `abdellis-shop` Worker, and "Always Use HTTPS" is on. The old Netlify DNS records (A/AAAA) were replaced; a copy is in `backup/abdellis.com-dns-before-cutover-2026-12-05.json` (not in git). Still to do: step 4 (delete the Netlify sites).
 
 1. In Cloudflare: *Add a domain* → `abdellis.com` → **Free** plan. Cloudflare shows two nameservers.
 2. At the domain registrar, replace the nameservers with those two. Propagation takes minutes to 24 hours.
