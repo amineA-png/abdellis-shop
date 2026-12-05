@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "abdellis",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "e22492d3-fd34-4e1b-8fba-88a07133d780",
       "migrations_dir": "migrations"
     }
   ],

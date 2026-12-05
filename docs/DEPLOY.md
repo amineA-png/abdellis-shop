@@ -31,7 +31,7 @@ Depuis le dossier du projet, avec le jeton dans la variable `CLOUDFLARE_API_TOKE
    rm owner.sql
    ```
    Toujours avec `--file`, jamais `--command` : l'empreinte du mot de passe contient des `$` que le terminal déformerait. Relancer ces trois commandes avec le même e-mail remet ce compte en propriétaire actif avec le nouveau mot de passe (utile pour l'erreur 1102 ci-dessous).
-7. **SheetJS** (import Excel de l'admin) : remplacer `public/admin/vendor/xlsx.mjs` par `package/xlsx.mjs` du fichier officiel <https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz>, après comparaison des octets (voir `public/admin/vendor/xlsx.PROVENANCE.md`).
+7. **SheetJS** (import Excel de l'admin) : déjà vérifié le 2026-12-05, la copie de `public/admin/vendor/xlsx.mjs` est identique octet pour octet au fichier officiel <https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz> (voir `public/admin/vendor/xlsx.PROVENANCE.md`). Rien à faire, sauf pour une mise à jour de version.
 8. `npx wrangler deploy` : affiche l'adresse `https://abdellis-shop.<compte>.workers.dev`.
 9. Tests de fumée sur cette adresse (Playwright doit être installé) :
    - `node scripts/check-storefront.mjs https://abdellis-shop.<compte>.workers.dev` : il faut au moins un produit publié avec du stock (saisissez-en dans l'admin d'abord). La partie « couleur personnalisée » écrit dans la base locale, elle est donc sautée (SKIP) sur une adresse en ligne.
@@ -104,7 +104,7 @@ From the project folder, with the token in `CLOUDFLARE_API_TOKEN`:
    rm owner.sql
    ```
    Always `--file`, never `--command`: the password hash contains `$` characters the shell would mangle. Running these three commands again with the same email resets that account to an active owner with the new password (useful for error 1102 below).
-7. **SheetJS** (admin Excel import): replace `public/admin/vendor/xlsx.mjs` with `package/xlsx.mjs` from the official <https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz>, after a byte comparison (see `public/admin/vendor/xlsx.PROVENANCE.md`).
+7. **SheetJS** (admin Excel import): already verified on 2026-12-05: `public/admin/vendor/xlsx.mjs` is byte-identical to the official <https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz> (see `public/admin/vendor/xlsx.PROVENANCE.md`). Nothing to do unless upgrading.
 8. `npx wrangler deploy`: prints `https://abdellis-shop.<account>.workers.dev`.
 9. Smoke tests against that URL (Playwright must be installed):
    - `node scripts/check-storefront.mjs https://abdellis-shop.<account>.workers.dev`: needs at least one published product with stock (enter some in the admin first). The custom-colour part writes to the local database, so it is skipped (SKIP) against a live URL.
