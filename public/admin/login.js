@@ -7,7 +7,7 @@ export function renderLogin(el, { message, onLogin, onLang }) {
     <main class="login">
       <button class="icon-btn lang login-lang" id="loginLang">${getLang() === "ar" ? "FR" : "عربي"}</button>
       <div class="login-card">
-        <div class="brand">ABDELLIS</div>
+        <div class="brand">ABDELLI’S</div>
         <h1>${esc(t("loginTitle"))}</h1>
         <p class="alert err" id="loginErr" role="alert" ${message ? "" : "hidden"}>${esc(message || "")}</p>
         <form id="loginForm" novalidate>

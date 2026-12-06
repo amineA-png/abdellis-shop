@@ -13,6 +13,7 @@ const SCREENS = {
   import: { roles: ALL, load: () => import("./import.js"), tab: "stock" },
   settings: { roles: ["owner"], load: () => import("./settings.js"), tab: "settings" },
   users: { roles: ["owner"], load: () => import("./users.js"), tab: "settings" },
+  stores: { roles: ["owner"], load: () => import("./stores.js"), tab: "settings" },
 };
 const TABS = [
   { id: "orders", icon: "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0" },
@@ -33,7 +34,7 @@ function applyLang() {
   const l = getLang();
   document.documentElement.lang = l;
   document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
-  document.title = "Abdellis · " + t("adminTitle");
+  document.title = "Abdelli’s · " + t("adminTitle");
 }
 
 function home() { return me.role === "uploader" ? "#/products" : "#/orders"; }
@@ -104,7 +105,7 @@ async function route() {
   try {
     const mod = await screen.load();
     if (seq !== renderSeq) return;
-    $("#screenTitle").textContent = t("tab_" + (name === "import" || name === "users" ? name : screen.tab));
+    $("#screenTitle").textContent = t("tab_" + (["import", "users", "stores"].includes(name) ? name : screen.tab));
     const c = (await mod.render(box, params, me)) || null;
     if (seq === renderSeq) cleanup = c; else if (c) c();
   } catch (e) {

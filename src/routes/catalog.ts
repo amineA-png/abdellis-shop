@@ -37,7 +37,9 @@ const mode = (xs: number[], fallback: number) => {
 
 const fmtPhone = (p: string) => {
   const d = p.replace(/\D/g, "").replace(/^213/, "0");
-  return /^0\d{9}$/.test(d) ? `${d.slice(0, 4)} ${d.slice(4, 6)} ${d.slice(6, 8)} ${d.slice(8)}` : p;
+  if (/^0\d{9}$/.test(d)) return `${d.slice(0, 4)} ${d.slice(4, 6)} ${d.slice(6, 8)} ${d.slice(8)}`; // mobile: 0772 99 75 27
+  if (/^0\d{8}$/.test(d)) return `${d.slice(0, 3)} ${d.slice(3, 5)} ${d.slice(5, 7)} ${d.slice(7)}`; // landline: 035 68 12 34
+  return p;
 };
 
 export async function loadProducts(db: D1Database, filter: { cat?: string; brand?: string } = {}) {
@@ -90,7 +92,7 @@ catalog.get("/data.js", async (c) => {
     db.prepare("SELECT code, name_fr, name_ar, fee_home, fee_desk FROM wilayas ORDER BY code"),
     db.prepare(
       `SELECT s.*, w.name_fr AS w_fr, w.name_ar AS w_ar FROM stores s LEFT JOIN wilayas w ON w.code = s.wilaya
-       WHERE s.active = 1 AND s.kind = 'retail' ORDER BY s.id`,
+       WHERE s.active = 1 ORDER BY s.kind, s.id`,
     ),
   ]).then((r) => r.map((x) => x.results));
 
@@ -134,10 +136,18 @@ catalog.get("/data.js", async (c) => {
     const phones: string[] = JSON.parse(s.phones || "[]");
     return {
       id: s.id,
+      kind: s.kind === "wholesale" ? "wholesale" : "retail",
+      wilaya: s.wilaya,
       city: { en: s.w_fr ?? "", fr: s.w_fr ?? "", ar: s.w_ar ?? "" },
       name: { en: s.name_en || s.name_fr, fr: s.name_fr, ar: s.name_ar },
       address: { en: s.address_fr, fr: s.address_fr, ar: s.address_ar },
       phone: phones[0] ? fmtPhone(phones[0]) : "",
+      phones: phones.map(fmtPhone),
+      // Social pages and opening hours (columns added by migration 0008; blank until staff fill them in)
+      instagram: s.instagram ?? "",
+      facebook: s.facebook ?? "",
+      hours: { en: s.hours_fr ?? "", fr: s.hours_fr ?? "", ar: s.hours_ar ?? "" },
+      brand: s.brand ?? "",
       lat: s.lat, lng: s.lng, sample: false, sellsOnline: !!s.sells_online,
     };
   });

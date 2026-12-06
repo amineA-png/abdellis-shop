@@ -5,7 +5,7 @@ describe("worker skeleton", () => {
   it("serves the current site at /", async () => {
     const res = await SELF.fetch("https://shop.test/");
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain("Abdellis");
+    expect(await res.text()).toContain("Abdelli’s"); // brand as written since the rename (typographic apostrophe)
   });
 
   it("serves the custom 404 page, with status 404, for unknown paths (assets not_found_handling)", async () => {

@@ -1,8 +1,8 @@
 {
   "id": "/admin/",
-  "name": "Abdellis Admin",
-  "short_name": "Abdellis Admin",
-  "description": "Abdellis staff app: orders, products, photos and stock.",
+  "name": "Abdelli’s Admin",
+  "short_name": "Abdelli’s Admin",
+  "description": "Abdelli’s staff app: orders, products, photos and stock.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/admin/",

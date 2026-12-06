@@ -98,7 +98,7 @@ async function editor(el, id, me) {
           <label class="field"><span>${esc(t("origin"))}</span><select name="origin">${opts(ORIGINS, p.origin, (v) => t("origin_" + v))}</select></label>
           <label class="field"><span>${esc(t("tag"))}</span><select name="tag">${opts(TAGS, p.tag, (v) => (v ? t("tag_" + v) : "-"))}</select></label>
         </div>
-        <label class="field"><span>${esc(t("brand"))}</span><select name="brand">${opts(BRANDS, p.brand, (v) => (v === "abdellis" ? "Abdellis" : "Mamlakat Asaka"))}</select></label>
+        <label class="field"><span>${esc(t("brand"))}</span><select name="brand">${opts(BRANDS, p.brand, (v) => (v === "abdellis" ? "Abdelli’s" : "Mamlakat Asaka"))}</select></label>
         ${uploader ? "" : `<label class="field"><span>${esc(t("wholesalePrice"))}</span><input name="wholesale" type="number" inputmode="numeric" min="0" step="1" value="${esc(p.wholesalePrice ?? "")}"></label>`}
       </section>
       <section class="card">

@@ -31,7 +31,7 @@ export async function render(el) {
   ]);
   const ar = getLang() === "ar";
   el.innerHTML = `
-    <a class="btn btn-ghost btn-block" href="#/users">${esc(t("tab_users"))}</a>
+    <div class="row2"><a class="btn btn-ghost" href="#/users">${esc(t("tab_users"))}</a><a class="btn btn-ghost" href="#/stores">${esc(t("tab_stores"))}</a></div>
     ${card("fDelivery", t("deliveryTitle"), inp("freeFrom", t("freeFrom"), delivery.freeFrom, numAttr) + inp("exchangeDays", t("exchangeDays"), delivery.exchangeDays, numAttr))}
     ${card("fCcp", "CCP", sw("enabled", t("enabled"), ccp.enabled) + inp("holder", t("holder"), ccp.holder) + inp("account", t("ccpAccount"), ccp.account, 'inputmode="numeric" dir="ltr"') + inp("key", t("ccpKey"), ccp.key, 'inputmode="numeric" dir="ltr" maxlength="2"') + inp("rip", "RIP (20)", ccp.rip, 'inputmode="numeric" dir="ltr" maxlength="20"'))}
     ${card("fBm", "BaridiMob", sw("enabled", t("enabled"), bm.enabled) + inp("rip", "RIP (20)", bm.rip, 'inputmode="numeric" dir="ltr" maxlength="20"'))}

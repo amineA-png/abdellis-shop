@@ -20,7 +20,9 @@ describe("seed data", () => {
     const s = await one<any>("SELECT * FROM stores WHERE id='mamlakat-asaka'");
     expect(s).toMatchObject({ sells_online: 1, kind: "retail", brand: "mamlakat-asaka", wilaya: 16, active: 1, lat: 36.66955, lng: 3.09508 });
     expect(JSON.parse(s.phones)).toEqual(["+213772997527", "+213559860705"]);
-    expect(await one<any>("SELECT * FROM stores WHERE id='bba-wholesale'")).toMatchObject({ kind: "wholesale", wilaya: 34, sells_online: 0, active: 0 });
+    // Migration 0008 switches the wholesale store on (never selling online) and adds the social / opening-hours columns.
+    expect(await one<any>("SELECT * FROM stores WHERE id='bba-wholesale'")).toMatchObject({ kind: "wholesale", wilaya: 34, sells_online: 0, active: 1, instagram: "", facebook: "", hours_fr: "", hours_ar: "" });
+    expect(s).toMatchObject({ instagram: "https://www.instagram.com/mamelakate_asaka_16/", facebook: "", hours_fr: "", hours_ar: "" });
     expect((await one<{ n: number }>("SELECT COUNT(*) n FROM brands"))!.n).toBe(2);
   });
 

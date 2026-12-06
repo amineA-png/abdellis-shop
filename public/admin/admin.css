@@ -103,6 +103,14 @@ a.card { text-decoration: none; }
 .cell .sku { max-width: 84px; font-size: 12px; font-weight: 500; color: var(--mut); line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .cell-hint { max-width: 84px; font-size: 12px; font-weight: 600; line-height: 1.25; text-align: center; }
 
+/* Team and stores */
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.kd-retail { background: var(--bg2); } .kd-wholesale { background: #e7defa; color: #3b1f73; }
+.warn-text { color: var(--warn); font-weight: 700; }
+.field small { font-size: 13px; color: var(--mut); line-height: 1.4; }
+.uedit { border-top: 1px solid var(--line); padding-top: 12px; scroll-margin: 72px 0 calc(var(--tab-h) + 16px + env(safe-area-inset-bottom, 0)); }
+.card.hl { outline: 3px solid var(--red); outline-offset: 2px; }
+
 /* Switch */
 .switch { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-weight: 700; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
@@ -110,6 +118,7 @@ a.card { text-decoration: none; }
 .knob::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: inset-inline-start .2s; }
 .switch input:checked + .knob { background: var(--green); } .switch input:checked + .knob::after { inset-inline-start: 25px; }
 .switch input:focus-visible + .knob { outline: 3px solid var(--red); outline-offset: 2px; }
+.switch.off { opacity: .5; cursor: not-allowed; }
 
 /* Tables, wilayas, imports */
 .tbl-wrap { overflow-x: auto; } .tbl { width: 100%; border-collapse: collapse; font-size: 14px; } .tbl th, .tbl td { padding: 6px 8px; text-align: start; border-bottom: 1px solid var(--line); }

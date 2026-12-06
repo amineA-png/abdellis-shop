@@ -1,13 +1,13 @@
 {
-  "name": "Abdellis",
-  "short_name": "Abdellis",
+  "name": "Abdelli’s",
+  "short_name": "Abdelli’s",
   "description": "Chaussures pour toute la famille · Livraison 69 wilayas",
   "start_url": "index.html",
   "display": "standalone",
   "background_color": "#F6F1E8",
   "theme_color": "#F6F1E8",
-  "lang": "ar",
-  "dir": "rtl",
+  "lang": "fr",
+  "dir": "ltr",
   "icons": [
     { "src": "logo/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "logo/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },

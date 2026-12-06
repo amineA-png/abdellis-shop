@@ -43,9 +43,14 @@ describe("GET /data.js", () => {
       expect(d.config).toHaveProperty(k);
     expect(d.config.payments.ccp).toHaveProperty("rip");
     expect(d.config.payments.card).toEqual({ enabled: false, url: "" });
-    expect(d.stores).toHaveLength(1);
-    expect(d.stores[0]).toMatchObject({ id: "mamlakat-asaka", sample: false, phone: "0772 99 75 27", lat: 36.66955, lng: 3.09508 });
+    // Every active store, retail first: migration 0008 switched the BBA wholesale store on (it never sells online).
+    expect(d.stores).toHaveLength(2);
+    expect(d.stores[0]).toMatchObject({
+      id: "mamlakat-asaka", kind: "retail", sample: false, phone: "0772 99 75 27", lat: 36.66955, lng: 3.09508,
+      instagram: "https://www.instagram.com/mamelakate_asaka_16/",
+    });
     expect(d.stores[0].city.ar).toBe("الجزائر");
+    expect(d.stores[1]).toMatchObject({ id: "bba-wholesale", kind: "wholesale", sellsOnline: false });
   });
 
   it("lists the 5 published products with photo and zero stock", async () => {

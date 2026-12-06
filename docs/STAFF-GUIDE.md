@@ -1,6 +1,6 @@
 <div dir="rtl" lang="ar">
 
-# دليل الموظفين: لوحة إدارة عبدليس
+# دليل الموظفين: لوحة إدارة عبدلي’ز
 
 [Français ⬇](#fr)
 
@@ -83,13 +83,23 @@
 | الإعدادات (دفع، توصيل، تيليغرام) | نعم | لا | لا |
 | إضافة الموظفين | نعم | لا | لا |
 
+## 8. الفريق والمحلات (للمالك)
+
+- **الإعدادات ← الفريق**: كل حساب فيه أزرار **تعديل** (الاسم، الدور، المحل) و**تغيير كلمة السر** و**تعطيل** و**حذف**.
+  - لترقية شخص (مثلا من مسؤول محل إلى مالك): **تعديل** ← اختر الدور ← **حفظ**. لا تنشئ له حسابا ثانيا.
+  - إذا أدخلت بريدا موجودا، تفتح اللوحة حساب هذا الشخص للتعديل مباشرة.
+  - لا يمكن حذف حسابك أنت، ولا حذف أو تخفيض آخر مالك.
+- **الإعدادات ← المحلات**: العنوان، الهواتف، الموقع على الخريطة، ساعات العمل، إنستغرام وفيسبوك لكل محل. تظهر هذه المعلومات في صفحة «المحلات» بالموقع.
+  - الصق رابط خرائط جوجل أو «36.07, 4.76» في خانة الموقع لملء خط العرض والطول معا.
+  - محل الجملة لا يبيع عبر الموقع: يظهر في قسم «البيع بالجملة» وفي صفحة الجملة.
+
 </div>
 
 ---
 
 <a id="fr"></a>
 
-# Guide du personnel : administration Abdellis
+# Guide du personnel : administration Abdelli’s
 
 [⬆ العربية](#)
 
@@ -164,3 +174,13 @@ Dans l'écran **Stock**, chaque case affiche en petit sa **référence (SKU)**, 
 | Stock et import | tous les magasins | son magasin | oui |
 | Réglages (paiement, livraison, Telegram) | oui | non | non |
 | Gérer l'équipe | oui | non | non |
+
+## 8. Équipe et magasins (propriétaire)
+
+- **Réglages → Équipe** : chaque compte a **Modifier** (nom, rôle, magasin), **Changer le mot de passe**, **Désactiver** et **Supprimer**.
+  - Pour promouvoir quelqu'un (par exemple de gérant à propriétaire) : **Modifier** → choisissez le rôle → **Enregistrer**. Ne créez pas un deuxième compte.
+  - Si vous saisissez un e-mail qui existe déjà, l'écran ouvre directement le compte de cette personne pour le modifier.
+  - Vous ne pouvez pas supprimer votre propre compte, ni supprimer ou rétrograder le dernier propriétaire.
+- **Réglages → Magasins** : adresse, téléphones, position sur la carte, horaires, Instagram et Facebook de chaque magasin. Ces informations s'affichent sur la page « Magasins » du site.
+  - Collez un lien Google Maps ou « 36.07, 4.76 » dans la case position pour remplir latitude et longitude d'un coup.
+  - Le magasin de gros ne vend pas en ligne : il apparaît dans la section « Vente en gros » et sur la page Gros.

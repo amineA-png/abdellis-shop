@@ -8,9 +8,12 @@ adminStock.use("/admin/api/stock", requireUser("owner", "manager", "uploader"));
 adminStock.use("/admin/api/stores", requireUser("owner", "manager", "uploader"));
 
 // Store picker for the admin UI: every store the user may see (a manager: only their own).
+// Order matters: screens default to the first active store, so the online shop's store comes before others (wholesale last).
 adminStock.get("/admin/api/stores", async (c) => {
   const u = c.var.user;
-  const rows = (await c.env.DB.prepare("SELECT id, name_ar, name_fr, kind, sells_online, active FROM stores ORDER BY id").all<any>()).results;
+  const rows = (
+    await c.env.DB.prepare("SELECT id, name_ar, name_fr, kind, sells_online, active FROM stores ORDER BY active DESC, sells_online DESC, kind = 'wholesale', id").all<any>()
+  ).results;
   return c.json({
     stores: rows.filter((r) => canSeeStore(u, r.id)).map((r) => ({
       id: r.id, nameAr: r.name_ar, nameFr: r.name_fr, kind: r.kind, sellsOnline: !!r.sells_online, active: !!r.active,

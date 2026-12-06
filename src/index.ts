@@ -8,6 +8,7 @@ import { adminUsers } from "./routes/admin/users";
 import { adminOrders } from "./routes/admin/orders";
 import { adminProducts } from "./routes/admin/products";
 import { adminStock } from "./routes/admin/stock";
+import { adminStores } from "./routes/admin/stores";
 import { adminImport } from "./routes/admin/import";
 import { adminSettings } from "./routes/admin/settings";
 
@@ -26,6 +27,7 @@ app.route("/", adminUsers);
 app.route("/", adminOrders);
 app.route("/", adminProducts);
 app.route("/", adminStock);
+app.route("/", adminStores);
 app.route("/", adminImport);
 app.route("/", adminSettings);
 

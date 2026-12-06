@@ -1,17 +1,16 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abdellis · أحذية عبدليس — Chaussures pour toute la famille</title>
+<title>Abdelli’s · أحذية عبدلي’ز — Chaussures pour toute la famille</title>
 <meta name="description" content="Chaussures fabriquées en Algérie et modèles choisis pour hommes, femmes et enfants. Livraison dans les 69 wilayas, paiement à la livraison, échange de pointure gratuit.">
 <link rel="canonical" href="https://abdellis.com/">
-<meta name="theme-color" content="#F6F1E8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0c0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F1E8">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Abdellis">
-<meta property="og:title" content="Abdellis · أحذية عبدليس — Chaussures pour toute la famille">
+<meta property="og:site_name" content="Abdelli’s">
+<meta property="og:title" content="Abdelli’s · أحذية عبدلي’ز — Chaussures pour toute la famille">
 <meta property="og:description" content="Chaussures fabriquées en Algérie et modèles choisis pour hommes, femmes et enfants. Livraison dans les 69 wilayas, paiement à la livraison, échange de pointure gratuit.">
 <meta property="og:url" content="https://abdellis.com/">
 <meta property="og:image" content="https://abdellis.com/logo/og-image.png">
@@ -28,8 +27,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Cairo:wght@400..900&display=swap">
 <link rel="stylesheet" href="styles.css">
-<script>try{var m=localStorage.getItem("abdellis-theme");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-theme",m)}catch(e){}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ShoeStore","name":"Abdellis","alternateName":"أحذية عبدليس","url":"https://abdellis.com/","logo":"https://abdellis.com/logo/abdellis-logo-stacked.svg","image":"https://abdellis.com/logo/og-image.png","telephone":"+213772997527","priceRange":"DA","currenciesAccepted":"DZD","paymentAccepted":"Cash, CCP, BaridiMob","areaServed":{"@type":"Country","name":"Algeria"},"address":{"@type":"PostalAddress","addressCountry":"DZ"},"sameAs":["https://www.facebook.com/profile.php?id=100064311240304"]}</script></head>
+<script>(function(d){var m="light",l="";try{m=localStorage.getItem("abdellis-theme")||"light";l=localStorage.getItem("abdellis-lang")||""}catch(e){}if(m!=="auto")d.setAttribute("data-theme",m==="dark"?"dark":"light");if(!l)l=/^en/i.test(navigator.language||"")?"en":"fr";if(l==="ar"||l==="en"||l==="fr"){d.lang=l;d.dir=l==="ar"?"rtl":"ltr"}})(document.documentElement)</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ShoeStore","name":"Abdelli's","alternateName":"أحذية عبدلي’ز","url":"https://abdellis.com/","logo":"https://abdellis.com/logo/abdellis-logo-stacked.svg","image":"https://abdellis.com/logo/og-image.png","telephone":"+213772997527","priceRange":"DA","currenciesAccepted":"DZD","paymentAccepted":"Cash, CCP, BaridiMob","areaServed":{"@type":"Country","name":"Algeria"},"address":{"@type":"PostalAddress","addressCountry":"DZ"},"sameAs":["https://www.facebook.com/profile.php?id=100064311240304"]}</script></head>
 <body><div id="hdr"></div>
 <main id="page" data-page="home">
 
@@ -49,12 +48,13 @@
           <div class="stat"><b data-count-src="items">24</b><span data-i="st_items">Styles</span></div>
         </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="ring"></div>
-        <div class="disc"></div>
-        <div id="heroShoe"></div>
-        <span class="float-tag a"><i></i><span data-i="tag1">Made locally</span></span>
-        <span class="float-tag b"><i></i><span data-i="tag2">Imported picks</span></span>
+      <div class="hero-art">
+        <div class="ring" aria-hidden="true"></div>
+        <div class="disc" aria-hidden="true"></div>
+        <div class="mp-host" id="heroMp"></div>
+        <span class="float-tag a" aria-hidden="true"><i></i><span data-i="tag1">Made locally</span></span>
+        <span class="float-tag b" aria-hidden="true"><i></i><span data-i="tag2">Imported picks</span></span>
+        <span class="mp-hint" aria-hidden="true" data-i="mp_hint">Tap the millipede</span>
       </div>
     </div>
     <div class="wrap"><div class="trail" id="trail" aria-hidden="true"></div></div>
@@ -71,17 +71,18 @@
     </div>
   </section>
 
-  <section class="sec">
+  <section class="sec story" id="story">
     <div class="wrap">
       <div class="rv">
         <span class="eyebrow" data-i="s_eyebrow">Our story</span>
         <h2 data-i="s_title">From grandfather's hands to a new generation</h2>
         <p class="lead" data-i="s_sub"></p>
       </div>
+      <div class="road" aria-hidden="true"></div>
       <div class="steps">
-        <div class="step rv"><div class="n">1</div><h3 data-i="s1_t"></h3><p data-i="s1_p"></p></div>
-        <div class="step rv"><div class="n">2</div><h3 data-i="s2_t"></h3><p data-i="s2_p"></p></div>
-        <div class="step rv"><div class="n">3</div><h3 data-i="s3_t"></h3><p data-i="s3_p"></p></div>
+        <div class="step"><div class="gen-art"></div><div class="n">1</div><h3 data-i="s1_t"></h3><p data-i="s1_p"></p></div>
+        <div class="step"><div class="gen-art"></div><div class="n">2</div><h3 data-i="s2_t"></h3><p data-i="s2_p"></p></div>
+        <div class="step"><div class="gen-art"></div><div class="n">3</div><h3 data-i="s3_t"></h3><p data-i="s3_p"></p></div>
       </div>
     </div>
   </section>
@@ -107,28 +108,49 @@
     </div>
   </section>
 
-  <section class="sec alt">
+  <section class="sec alt fs-sec" id="flipSec">
     <div class="wrap">
-      <div class="rv"><h2 data-i="w_title">Why families choose Abdellis</h2></div>
-      <div class="why">
-        <div class="rv"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 6l4 4M3 21l8-8M11 13l-2-2 6-6 4 4-6 6-2-2Z"/></svg></div><h3 data-i="w1_t"></h3><p data-i="w1_p"></p></div>
-        <div class="rv"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></g></svg></div><h3 data-i="w2_t"></h3><p data-i="w2_p"></p></div>
-        <div class="rv"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 7l9-4 9 4v10l-9 4-9-4V7Zm0 0l9 4 9-4M12 11v10"/></svg></div><h3 data-i="w3_t"></h3><p data-i="w3_p"></p></div>
+      <div class="head rv">
+        <div>
+          <span class="eyebrow" data-i="fs_eyebrow">Pick your look</span>
+          <h2 data-i="fs_title">Flip through styles and colours</h2>
+          <p class="lead" data-i="fs_sub"></p>
+        </div>
       </div>
+      <div class="fs rv" id="flip"></div>
     </div>
   </section>
 
   <section class="sec">
-    <div class="wrap faq">
-      <div class="rv"><h2 data-i="faq_title"></h2></div>
-      <details class="rv"><summary data-i="q1"></summary><p data-i="a1"></p></details>
-      <details class="rv"><summary data-i="q2"></summary><p data-i="a2"></p></details>
-      <details class="rv"><summary data-i="q3"></summary><p data-i="a3"></p></details>
-      <details class="rv"><summary data-i="q4"></summary><p data-i="a4"></p></details>
+    <div class="wrap">
+      <div class="rv"><h2 data-i="w_title">Why families choose Abdelli’s</h2></div>
+      <div class="why">
+        <a class="why-card rv" href="/collection#origin=local"><div class="ico ico-hammer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 6l4 4M3 21l8-8M11 13l-2-2 6-6 4 4-6 6-2-2Z"/></svg></div><h3 data-i="w1_t"></h3><p data-i="w1_p"></p><span class="go"><span data-i="w1_go"></span> <span class="arr" aria-hidden="true">→</span></span></a>
+        <a class="why-card rv" href="/collection#origin=import"><div class="ico ico-globe"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></g></svg></div><h3 data-i="w2_t"></h3><p data-i="w2_p"></p><span class="go"><span data-i="w2_go"></span> <span class="arr" aria-hidden="true">→</span></span></a>
+        <a class="why-card rv" href="/stores"><div class="ico ico-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 7l9-4 9 4v10l-9 4-9-4V7Zm0 0l9 4 9-4M12 11v10"/></svg></div><h3 data-i="w3_t"></h3><p data-i="w3_p"></p><span class="go"><span data-i="w3_go"></span> <span class="arr" aria-hidden="true">→</span></span></a>
+      </div>
     </div>
   </section>
 
   <section class="sec alt">
+    <div class="wrap faq-wrap">
+      <div class="faq">
+        <div class="rv"><h2 data-i="faq_title"></h2></div>
+        <details class="rv"><summary data-i="q1"></summary><div class="faq-body"><p data-i="a1"></p></div></details>
+        <details class="rv" data-scene="#faqScene"><summary data-i="q2"></summary><div class="faq-body"><p data-i="a2"></p></div></details>
+        <details class="rv"><summary data-i="q3"></summary><div class="faq-body"><p data-i="a3"></p></div></details>
+        <details class="rv"><summary data-i="q4"></summary><div class="faq-body"><p data-i="a4"></p></div></details>
+      </div>
+      <aside class="dl-card rv">
+        <div class="dl-host" id="faqScene"></div>
+        <h3 data-i="dl_t">From our shop to your door</h3>
+        <p data-i="dl_p"></p>
+        <a class="btn btn-dark btn-sm" href="/order"><span data-i="or_lookup">Track my order</span> <span class="arr" aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec">
     <div class="wrap">
       <div class="band dark rv">
         <div>
@@ -143,7 +165,7 @@
           <h2 data-i="ws_title">Own a shop? Let's work together.</h2>
           <p data-i="ws_p"></p>
         </div>
-        <a class="btn btn-white" data-wa="wa_wholesale" href="#" target="_blank" rel="noopener"><span data-i="ws_cta">Ask about wholesale</span> <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn-white" href="/wholesale"><span data-i="ws_cta">Ask about wholesale</span> <span class="arr" aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -151,6 +173,8 @@
 </main>
 <div id="ftr"></div>
 <script src="data.js"></script>
+<script src="brand.js"></script>
+<script src="motion.js"></script>
 <script src="app.js"></script>
 
 </body></html>

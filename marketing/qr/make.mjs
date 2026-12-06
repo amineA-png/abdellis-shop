@@ -1,4 +1,4 @@
-// QR codes and print files for the Abdellis shop.
+// QR codes and print files for the Abdelli’s shop.
 // Usage (from this folder):  npm i qrcode@1 @fontsource/cairo@5 @fontsource/archivo@5 playwright  &&  node make.mjs
 // Writes raw/*.png + raw/*.svg (plain codes), posters-A4.pdf (one poster per code) and cards-A4.pdf (10 cards per page).
 // Optional: node make.mjs <outDir>; KEEP_HTML=1 keeps the intermediate .posters.html / .cards.html for previewing.
@@ -20,13 +20,13 @@ const PHONES = "0772 99 75 27 · 0559 86 07 05";
 export const CODES = [
   {
     id: "abdellis-shop", url: "https://abdellis.com/", label: "abdellis.com", accent: C.red,
-    ar: "تسوّق أحذية عبدليس أونلاين", fr: "Achetez vos chaussures en ligne",
+    ar: "تسوّق أحذية عبدلي’ز أونلاين", fr: "Achetez vos chaussures en ligne",
     subAr: "الدفع عند الاستلام · CCP · بريدي موب — توصيل إلى 69 ولاية",
     subFr: "Paiement à la livraison · CCP · BaridiMob — livraison dans les 69 wilayas",
   },
   {
     id: "mamlakat-asaka", url: "https://abdellis.com/mamlakat-asaka", label: "abdellis.com/mamlakat-asaka", accent: C.red,
-    brandAr: "مملكة أساكا", brandFr: "Mamlakat Asaka", byAr: "علامة من عبدليس", byFr: "Une marque Abdellis",
+    brandAr: "مملكة أساكا", brandFr: "Mamlakat Asaka", byAr: "علامة من عبدلي’ز", byFr: "Une marque Abdelli’s",
     ar: "امسح لترى موديلاتنا", fr: "Scannez pour voir nos modèles",
     subAr: "بازار بوخاري، الجزائر العاصمة · واتساب، هاتف، إنستغرام وخريطة",
     subFr: "Bazar Boukhari, Alger · WhatsApp, téléphone, Instagram et itinéraire",
